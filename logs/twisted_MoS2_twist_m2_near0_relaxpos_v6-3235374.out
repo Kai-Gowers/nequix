@@ -1,0 +1,13 @@
+cpu-bind=MASK - g013, task  0  0 [870637]: mask 0x79c2 set
+D3 added to: finetuned; DFT references: ../workflow/FINAL_RESULTS_TWISTED
+
+=== MoS2_twist_m2_near0: 114 atoms, a_m=13.75 A, theta=13.173551107258918, k=1 (114 supercell atoms), relax=positions
+  relax[ft] steps=36 conv=True fmax 0.675->0.0008 eV/A  max_disp=0.163 A  layer_slide=0.000 A  gap 2.899->3.103 A  stress_inplane=+0.449 GPa  E/atom=-7.63604 eV
+  phonons[ft] supercell 114 atoms, Hessian+bands 30 s; Gamma acoustic before ASR [-0.0008 -0.0007  0.0003] -> after [-0. -0. -0.] THz; lowest Gamma optical [0.005 0.005 1.15 ] THz; min -0.0101, max 14.064 THz
+  DOS[ft] mesh [34, 34, 1] sigma None THz: MAE vs DFT per atom 0-5 THz 0.01529, all 0.04432; RMSE 0-5 THz 0.02921, all 0.12047 -> phonon_comparisons/twisted/MoS2_twist_m2_near0/relaxpos_v6_regscan_pilot4/dos/MoS2_twist_m2_near0_ft_dos.dat
+  vs DFT[ft] on the DFT [1, 1, 1] supercell (114 atoms, 18 s): RMSE 0.0244 THz (<2 THz: 0.0485), max |err| 0.1092; Gamma lowest optical DFT 0.0169;0.0170;1.1027 vs model 0.0051;0.0053;1.1502
+
+name                        theta  atoms  k steps  conv fol  slide    gap     minF    G-ASR  t_ph(s)
+MoS2_twist_m2_near0         13.17    114  1    36  True   0  0.000  3.103  -0.0101   0.0000       30
+
+Wrote phonon_comparisons/twisted/MoS2_twist_m2_near0/relaxpos_v6_regscan_pilot4/results.csv

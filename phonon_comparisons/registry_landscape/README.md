@@ -35,6 +35,10 @@ to dz = +1 Å, −62…−72 meV); with the analytic D3 term added the minimum s
 (0,0,0) labels agree with the v5 bare-subtract training rows to 0.4 meV/atom, 0.01 GPa, 3 meV/Å (grid-tight vs production
 INCAR), so the two label sources can be mixed.
 
+> **Superseded 2026-10-29 (see the next section):** every "K_shear DFT fit" and "Γ shear: scan" number below is 2× / √2× too
+> large (factor-2 bug in `gsfe_fit`'s Hessian, `dft_summary.csv` has since been regenerated with the fix). The corrected scan
+> curvature agrees with the 1×1 grid-tight Γ probe, and it is the *references* that are off. Kept for the record.
+
 | bilayer | corrugation (meV/cell) | K_shear DFT fit + D3 (eV/Å²) | K from reference Γ shear | model ft+D3 | omat-1 | Γ shear: scan / reference / model (THz) | ft E_rel RMS (meV) |
 |---|---|---|---|---|---|---|---|
 | MoS2_bilayer_3R | 214 | 0.360 | 0.374 | 0.157 | 0.101 | 1.048 / 1.069 / 0.693 | 64 (grid 34) |
@@ -53,3 +57,49 @@ INCAR), so the two label sources can be mixed.
   exact from a 1×1 cell), jobs 3235340–43 → `--collect`.
 * Breathing: Kzz from the DFT+D3 curve (3-point parabola at ±0.15 Å) 0.50–0.66 vs reference Γ-breathing 0.52–0.78,
   model 0.58–0.69 — within the parabola's anharmonic error, not diagnostic.
+
+## Γ probe, fit correction and the v6 pilot (2026-10-29)
+
+**Factor-2 bug.** `gsfe_fit` in `workflow/scripts/registry_gap_scan_analyze.py` fits one real cos/sin pair per ±G star member,
+so its Hessian needs no "factor 2 for the ±G pair"; the old code returned exactly 2.000× the curvature of its own `energy()`
+(verified by finite difference). Fixed and `dft_pilot4/` regenerated (configs unchanged; only the `Kshear_*`, `Kshear_dft_plus_d3`
+and `gamma_shear_from_scan_THz` columns move). The same fit applied to the *model's* landscape, where the direct Hessian K is known,
+gives 0.29–0.31 (buggy) → 0.145–0.15 (fixed) vs direct 0.156 for MoS2_bilayer_3R, i.e. the fit itself is fine to ~7 %.
+
+**Γ probe (jobs 3235340–43, `workflow/scripts/registry_gap_scan_gamma_probe.py --pilot --collect`).** 1×1 cell, grid-tight
+INCAR + IVDW=12, 21×21×1 k, amplitudes 0.01 and 0.03 Å (results identical to 0.003 THz; undisplaced-cell forces ≤ 8 meV/Å,
+subtracting them changes nothing; symmetrisation changes nothing). Rigid-layer K (sum of the interlayer FC block) equals
+μ(2πν)² of the eigenmode to 2 % in every FC set below, so intralayer relaxation is negligible and K_shear ↔ Γ shear is a clean
+one-to-one map.
+
+| bilayer | Γ shear: reference / **probe** / scan fit+D3 corrected (THz) | Γ breathing: reference / **probe** (THz) | K_shear: reference / **probe** / scan (eV/Å²) | model K ft+D3: v5 / **v6** |
+|---|---|---|---|---|
+| MoS2_bilayer_3R | 1.069 / **0.766** / 0.743 | 1.312 / **1.206** | 0.380 / **0.196** / 0.181 | 0.157 / **0.199** |
+| WS2_bilayer_2H | 0.861 / **0.601** / 0.601 | 1.008 / **1.046** | 0.380 / **0.186** / 0.183 | 0.138 / **0.164** |
+| MoS2_MoTe2_2H | 0.693 (plain phonopy 0.566) / **0.741** / 0.751 | 1.084 / **1.189** | 0.218 (plain 0.150) / **0.252** / 0.253 | 0.146 / **0.173** |
+| MoTe2_WSe2_2H | 0.715 / **0.586** / 0.595 | 1.047 / **0.930** | 0.371 / **0.248** / 0.250 | 0.161 / **0.176** |
+
+* Two independent grid-tight calculations (finite displacements in the 1×1 cell; rigid-shift energies + forces on the 4×4 grid)
+  agree to ≤ 0.02 THz. The production-INCAR references (`FINAL_RESULTS_HEALTHY`, 5×5×1 / 4×4×1, 0.01 Å, LREAL=Auto, EDIFF 1E-6)
+  are off by **+0.30 / +0.26 / −0.05 / +0.13 THz in Γ shear** (their interlayer K is 0.37–0.38 eV/Å² in three bilayers of very
+  different chemistry — the same spurious value — vs 0.19–0.25) and by +0.11 / −0.04 / −0.11 / +0.12 THz in breathing. The
+  unsymmetrised reference FCs already hold the inflated interlayer block, so it is not an ASR artefact of phonopy's
+  symmetrisation. For MoS2 the probe (25.5 / 40.2 cm⁻¹) is also where experiment puts bilayer MoS2 (≈ 23 / 40 cm⁻¹); the
+  reference's 35.7 cm⁻¹ shear is not. Attribution (production INCAR vs k-mesh/supercell) is running as two 1×1 controls,
+  `gamma_probe/a0.010_prod/` (production INCAR verbatim, 21×21×1) and `a0.010_k35/` (grid-tight, 35×35×1), jobs 3244189–90.
+* Consequence: the 48 reference Hessians the model is fine-tuned on carry a 0.1–0.3 THz interlayer-mode error, and every
+  `*_gamma_interlayer_*` eval measures against those labels. The model never reached the inflated reference values
+  (v5 Γ shear 0.69 / 0.52 / 0.57 / 0.47 THz, "0.19 THz interlayer RMSE") — against the probe it is 0.08 / 0.08 / 0.17 / 0.11
+  THz soft (v5) and 0.00 / 0.04 / 0.13 / 0.09 THz soft (v6, from K).
+* Model vs DFT, corrected: v5 K_shear is 15–40 % too soft (not 2.3–3.5×), v6 is within 2 % (MoS2_3R), 10 % (WS2) and 30 %
+  (both Te heterobilayers, which the pilot scan rows sample as well — those two also keep the largest E_rel RMS).
+
+**v6 pilot model (`v6_regscan_pilot4/`, job 3235371; config `nequix-healthy-2d-pft-v6-regscan-pilot4`, train 3235364).**
+E_rel RMS over the 53 scan configs per bilayer 64 / 53 / 80 / 69 meV (v5) → 27 / 20 / 46 / 47 meV (v6); corrugation
+144 / 133 / 169 / 188 → 186 / 162 / 203 / 208 vs DFT 214 / 180 / 258 / 263 (−13 / −10 / −21 / −21 %); K_shear in the table above
+(+27 / +19 / +18 / +9 %). Kzz(ft+D3) rose to 0.70 / 0.67 / 0.68 / 0.69 vs DFT+D3 curve 0.50 / 0.58 / 0.66 / 0.64 — the breathing
+got stiffer than it should (v5 0.58 / 0.62 / 0.64 / 0.69), which the probe breathing (1.21 / 1.05 / 1.19 / 0.93 THz vs v6
+1.44 / 1.12 / 1.21 / 0.97) confirms. Elsewhere: all-48 fixed-geometry RMSE 0.052 vs v5 0.051 (20/48 wins, no regression beyond
+noise; novel-pairing 0.068 vs 0.064), Γ eval vs the reference labels 0.181 vs 0.191 (32/42 better than v5, 40/42 beat omat-1),
+twisted MoS2 m2 relaxpos clean for the first time (Γ pair +0.005, 0 imaginary), m1 relaxpos unchanged (−0.14), m1 fixed worse
+(−0.27) — details in `../twisted/README.md`. Not promoted: the reference-label problem above has to be settled first.

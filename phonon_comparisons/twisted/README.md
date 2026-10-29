@@ -30,6 +30,19 @@ The earlier MoS2 m1 comparison against the production-INCAR reference (Γ shear 
 | MoS2 m3 9.4° | fixed | 0.033 | 0.047 | 0.036 | 0.017 | 0.193 | 0.043 | +0.10 / 0.91 (0.018 / 1.085) |
 | MoS2 m3 9.4° | relaxpos | 0.033 | 0.037 | 0.027 | 0.016 | 0.212 | 0.032 | +0.05 / 1.08 |
 
+**v6 registry-scan pilot model** (`*_v6_regscan_pilot4/`, 2026-10-29, jobs 3235372–74, `-pft-v6-regscan-pilot4` + D3, same baseline; see `EXPERIMENTS.md`):
+
+| cell | run | ft band RMSE (THz) | ft < 2 THz | ft DOS RMSE 0–5 THz | imaginary modes < −0.05 THz | ft Γ shear / breathing (DFT) | v5 for comparison |
+|---|---|---|---|---|---|---|---|
+| MoS2 m1 21.8° | fixed_v6 | 0.061 | 0.222 | 0.023 | 30 | −0.27 / 1.71 (0.028 / 1.126) | −0.17 / 0.87, RMSE 0.036 |
+| MoS2 m1 21.8° | relaxpos_v6 | 0.023 | 0.038 | 0.021 | 16 | −0.14 / 1.14 | −0.14 / 1.07, RMSE 0.034 |
+| MoS2 m2 13.2° | relaxpos_v6 | 0.024 | 0.049 | 0.029 | 0 | **+0.005 / 1.15** (0.017 / 1.103) | −0.06 / 1.07, 8 imaginary, RMSE 0.034 |
+
+Mixed: the 13.2° cell becomes clean (first model run with a real, positive Γ shear pair), the 21.8° relaxpos pair is unchanged and
+the 21.8° fixed-geometry pair gets worse (the v6 model opens the gap by 0.25 Å when it relaxes, 2.90 → 3.15 Å, vs v5 3.10 Å).
+Caveat for all Γ-pair comparisons: the 1×1 grid-tight Γ probe of 2026-10-29 (`registry_landscape/README.md`) shows the 48 *reference*
+Γ shear frequencies the model was trained on are inflated by up to 0.3 THz; the twisted references are grid-tight and unaffected.
+
 ft = v5 cellrelax baresub-e20 + D3; base = omat-1 zero-shot. Band RMSE on the DFT q-path (Γ–K–M–Γ, 153 points, all bands).
 **DOS = linear tetrahedron method (no smearing) since 2026-10-24** (`write_phonon_dos.py` default: mesh length 400 Å → 55×55×1 / 34×34×1,
 pitch 0.01 THz; the PI found the earlier σ = 0.1 THz Gaussian DOS too smooth). DOS errors are per atom on the DFT grid and are
