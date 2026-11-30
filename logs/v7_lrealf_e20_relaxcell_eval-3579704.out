@@ -1,0 +1,210 @@
+cpu-bind=MASK - g002, task  0  0 [3237333]: mask 0x111544400 set
+[1/48] MoS2 (train) ...
+    relax[ft] steps=5 conv=True fmax0=0.004 stress0=+0.32GPa da=-0.37% gap=0.000->0.000
+    relax[base] steps=5 conv=True fmax0=0.001 stress0=+0.22GPa da=-0.26% gap=0.000->0.000
+    RMSE ft=0.0720  base=0.0660  THz
+[2/48] MoS2_MoSe2_2H (train) ...
+    relax[ft] steps=18 conv=True fmax0=1.442 stress0=+0.46GPa da=-0.63% gap=2.977->2.970
+    relax[base] steps=18 conv=True fmax0=1.438 stress0=+0.29GPa da=-0.53% gap=2.977->2.974
+    RMSE ft=0.0669  base=0.0652  THz
+[3/48] MoS2_MoSe2_3R (train) ...
+    relax[ft] steps=18 conv=True fmax0=1.458 stress0=+0.25GPa da=-0.49% gap=2.977->2.949
+    relax[base] steps=19 conv=True fmax0=1.455 stress0=+0.09GPa da=-0.39% gap=2.977->2.954
+    RMSE ft=0.0651  base=0.0644  THz
+[4/48] MoS2_MoTe2_2H (train) ...
+    relax[ft] steps=21 conv=True fmax0=3.624 stress0=-1.87GPa da=-0.60% gap=3.073->3.039
+    relax[base] steps=13 conv=True fmax0=3.631 stress0=-2.10GPa da=-0.46% gap=3.073->3.034
+    RMSE ft=0.0876  base=0.0770  THz
+[5/48] MoS2_MoTe2_3R (train) ...
+    relax[ft] steps=21 conv=True fmax0=3.588 stress0=-1.75GPa da=-0.62% gap=3.073->3.018
+    relax[base] steps=21 conv=True fmax0=3.595 stress0=-1.98GPa da=-0.48% gap=3.073->3.016
+    RMSE ft=0.0851  base=0.0746  THz
+[6/48] MoS2_WS2_2H (train) ...
+    relax[ft] steps=17 conv=True fmax0=0.142 stress0=+0.82GPa da=-0.44% gap=2.925->2.933
+    relax[base] steps=17 conv=True fmax0=0.141 stress0=+0.66GPa da=-0.35% gap=2.925->2.932
+    RMSE ft=0.0649  base=0.0704  THz
+[7/48] MoS2_WS2_3R (train) ...
+    relax[ft] steps=17 conv=True fmax0=0.160 stress0=+0.83GPa da=-0.43% gap=2.925->2.909
+    relax[base] steps=17 conv=True fmax0=0.157 stress0=+0.67GPa da=-0.34% gap=2.925->2.906
+    RMSE ft=0.0581  base=0.0643  THz
+[8/48] MoS2_WSe2_2H (train) ...
+    relax[ft] steps=18 conv=True fmax0=1.707 stress0=-0.03GPa da=-0.50% gap=2.985->2.973
+    relax[base] steps=12 conv=True fmax0=1.705 stress0=-0.17GPa da=-0.41% gap=2.985->2.971
+    RMSE ft=0.0725  base=0.0719  THz
+[9/48] MoS2_WSe2_3R (val) ...
+    relax[ft] steps=18 conv=True fmax0=1.683 stress0=+0.05GPa da=-0.51% gap=2.985->2.949
+    relax[base] steps=18 conv=True fmax0=1.680 stress0=-0.08GPa da=-0.42% gap=2.985->2.951
+    RMSE ft=0.0694  base=0.0696  THz
+[10/48] MoS2_WTe2_2H (train) ...
+    relax[ft] steps=21 conv=True fmax0=4.053 stress0=-2.49GPa da=-0.64% gap=3.082->3.018
+    relax[base] steps=21 conv=True fmax0=4.061 stress0=-2.72GPa da=-0.51% gap=3.082->3.015
+    RMSE ft=0.0937  base=0.0830  THz
+[11/48] MoS2_WTe2_3R (train) ...
+    relax[ft] steps=20 conv=True fmax0=4.001 stress0=-2.31GPa da=-0.70% gap=3.082->2.992
+    relax[base] steps=20 conv=True fmax0=4.008 stress0=-2.54GPa da=-0.56% gap=3.082->2.991
+    RMSE ft=0.0957  base=0.0849  THz
+[12/48] MoS2_bilayer_2H (val) ...
+    relax[ft] steps=14 conv=True fmax0=0.024 stress0=+0.81GPa da=-0.46% gap=2.918->2.921
+    relax[base] steps=15 conv=True fmax0=0.025 stress0=+0.61GPa da=-0.34% gap=2.918->2.922
+    RMSE ft=0.0714  base=0.0706  THz
+[13/48] MoS2_bilayer_3R (train) ...
+    relax[ft] steps=16 conv=True fmax0=0.057 stress0=+0.78GPa da=-0.42% gap=2.918->2.900
+    relax[base] steps=16 conv=True fmax0=0.057 stress0=+0.58GPa da=-0.30% gap=2.918->2.898
+    RMSE ft=0.0620  base=0.0627  THz
+[14/48] MoSe2 (train) ...
+    relax[ft] steps=5 conv=True fmax0=0.012 stress0=+0.25GPa da=-0.40% gap=0.000->0.000
+    relax[base] steps=4 conv=True fmax0=0.011 stress0=+0.15GPa da=-0.25% gap=0.000->0.000
+    RMSE ft=0.0865  base=0.0706  THz
+[15/48] MoSe2_MoTe2_2H (train) ...
+    relax[ft] steps=20 conv=True fmax0=1.827 stress0=-0.17GPa da=-0.55% gap=3.132->3.122
+    relax[base] steps=13 conv=True fmax0=1.829 stress0=-0.45GPa da=-0.30% gap=3.132->3.117
+    RMSE ft=0.0455  base=0.0329  THz
+[16/48] MoSe2_MoTe2_3R (train) ...
+    relax[ft] steps=20 conv=True fmax0=1.822 stress0=-0.22GPa da=-0.48% gap=3.132->3.123
+    relax[base] steps=12 conv=True fmax0=1.823 stress0=-0.50GPa da=-0.24% gap=3.132->3.120
+    RMSE ft=0.0499  base=0.0363  THz
+[17/48] MoSe2_WS2_2H (train) ...
+    relax[ft] steps=16 conv=True fmax0=1.370 stress0=+0.51GPa da=-0.55% gap=2.984->3.006
+    relax[base] steps=16 conv=True fmax0=1.368 stress0=+0.39GPa da=-0.49% gap=2.984->3.006
+    RMSE ft=0.0579  base=0.0614  THz
+[18/48] MoSe2_WS2_3R (train) ...
+    relax[ft] steps=16 conv=True fmax0=1.364 stress0=+0.54GPa da=-0.54% gap=2.984->2.994
+    relax[base] steps=15 conv=True fmax0=1.361 stress0=+0.42GPa da=-0.48% gap=2.984->2.990
+    RMSE ft=0.0584  base=0.0614  THz
+[19/48] MoSe2_WSe2_2H (novel_pairing) ...
+    relax[ft] steps=16 conv=True fmax0=0.105 stress0=+0.72GPa da=-0.52% gap=3.044->3.043
+    relax[base] steps=14 conv=True fmax0=0.101 stress0=+0.54GPa da=-0.40% gap=3.044->3.046
+    RMSE ft=0.0491  base=0.0402  THz
+[20/48] MoSe2_WSe2_3R (novel_pairing) ...
+    relax[ft] steps=18 conv=True fmax0=0.140 stress0=+0.81GPa da=-0.54% gap=3.044->3.039
+    relax[base] steps=18 conv=True fmax0=0.145 stress0=+0.63GPa da=-0.42% gap=3.044->3.040
+    RMSE ft=0.0553  base=0.0466  THz
+[21/48] MoSe2_WTe2_2H (val) ...
+    relax[ft] steps=20 conv=True fmax0=2.090 stress0=-0.45GPa da=-0.59% gap=3.141->3.109
+    relax[base] steps=20 conv=True fmax0=2.091 stress0=-0.73GPa da=-0.35% gap=3.141->3.108
+    RMSE ft=0.0610  base=0.0460  THz
+[22/48] MoSe2_WTe2_3R (train) ...
+    relax[ft] steps=20 conv=True fmax0=2.085 stress0=-0.50GPa da=-0.53% gap=3.141->3.109
+    relax[base] steps=20 conv=True fmax0=2.085 stress0=-0.78GPa da=-0.28% gap=3.141->3.108
+    RMSE ft=0.0541  base=0.0411  THz
+[23/48] MoSe2_bilayer_2H (train) ...
+    relax[ft] steps=13 conv=True fmax0=0.004 stress0=+0.64GPa da=-0.48% gap=3.036->3.032
+    relax[base] steps=14 conv=True fmax0=0.005 stress0=+0.44GPa da=-0.33% gap=3.036->3.038
+    RMSE ft=0.0493  base=0.0384  THz
+[24/48] MoSe2_bilayer_3R (train) ...
+    relax[ft] steps=8 conv=True fmax0=0.048 stress0=+0.57GPa da=-0.41% gap=3.036->3.027
+    relax[base] steps=9 conv=True fmax0=0.048 stress0=+0.38GPa da=-0.26% gap=3.036->3.031
+    RMSE ft=0.0430  base=0.0328  THz
+[25/48] MoTe2 (train) ...
+    relax[ft] steps=5 conv=True fmax0=0.002 stress0=+0.09GPa da=-0.21% gap=0.000->0.000
+    relax[base] steps=5 conv=True fmax0=0.000 stress0=-0.05GPa da=+0.11% gap=0.000->0.000
+    RMSE ft=0.0468  base=0.0457  THz
+[26/48] MoTe2_WS2_2H (novel_pairing) ...
+    relax[ft] steps=20 conv=True fmax0=3.576 stress0=-1.58GPa da=-0.63% gap=3.080->3.103
+    relax[base] steps=20 conv=True fmax0=3.580 stress0=-1.78GPa da=-0.52% gap=3.080->3.095
+    RMSE ft=0.0777  base=0.0742  THz
+[27/48] MoTe2_WS2_3R (novel_pairing) ...
+    relax[ft] steps=20 conv=True fmax0=3.542 stress0=-1.42GPa da=-0.71% gap=3.080->3.119
+    relax[base] steps=20 conv=True fmax0=3.542 stress0=-1.63GPa da=-0.61% gap=3.080->3.117
+    RMSE ft=0.0949  base=0.0881  THz
+[28/48] MoTe2_WSe2_2H (train) ...
+    relax[ft] steps=19 conv=True fmax0=1.771 stress0=+0.05GPa da=-0.60% gap=3.140->3.154
+    relax[base] steps=19 conv=True fmax0=1.769 stress0=-0.22GPa da=-0.38% gap=3.140->3.149
+    RMSE ft=0.0529  base=0.0403  THz
+[29/48] MoTe2_WSe2_3R (train) ...
+    relax[ft] steps=19 conv=True fmax0=1.761 stress0=+0.10GPa da=-0.63% gap=3.140->3.180
+    relax[base] steps=20 conv=True fmax0=1.759 stress0=-0.18GPa da=-0.40% gap=3.140->3.177
+    RMSE ft=0.0588  base=0.0445  THz
+[30/48] MoTe2_WTe2_2H (train) ...
+    relax[ft] steps=18 conv=True fmax0=0.087 stress0=+0.29GPa da=-0.30% gap=3.237->3.234
+    relax[base] steps=18 conv=True fmax0=0.086 stress0=+0.01GPa da=+0.00% gap=3.237->3.228
+    RMSE ft=0.0307  base=0.0370  THz
+[31/48] MoTe2_WTe2_3R (train) ...
+    relax[ft] steps=19 conv=True fmax0=0.120 stress0=+0.26GPa da=-0.24% gap=3.237->3.240
+    relax[base] steps=17 conv=True fmax0=0.121 stress0=-0.03GPa da=+0.07% gap=3.237->3.234
+    RMSE ft=0.0302  base=0.0409  THz
+[32/48] MoTe2_bilayer_2H (train) ...
+    relax[ft] steps=9 conv=True fmax0=0.022 stress0=+0.18GPa da=-0.17% gap=3.228->3.224
+    relax[base] steps=16 conv=True fmax0=0.021 stress0=-0.09GPa da=+0.12% gap=3.228->3.221
+    RMSE ft=0.0357  base=0.0409  THz
+[33/48] MoTe2_bilayer_3R (train) ...
+    relax[ft] steps=19 conv=True fmax0=0.053 stress0=+0.14GPa da=-0.10% gap=3.228->3.232
+    relax[base] steps=19 conv=True fmax0=0.054 stress0=-0.13GPa da=+0.18% gap=3.228->3.226
+    RMSE ft=0.0336  base=0.0414  THz
+[34/48] WS2 (train) ...
+    relax[ft] steps=5 conv=True fmax0=0.006 stress0=+0.35GPa da=-0.36% gap=0.000->0.000
+    relax[base] steps=5 conv=True fmax0=0.004 stress0=+0.29GPa da=-0.30% gap=0.000->0.000
+    RMSE ft=0.0445  base=0.0486  THz
+[35/48] WS2_WSe2_2H (novel_pairing) ...
+    relax[ft] steps=17 conv=True fmax0=1.589 stress0=+0.33GPa da=-0.57% gap=2.992->3.009
+    relax[base] steps=17 conv=True fmax0=1.587 stress0=+0.23GPa da=-0.51% gap=2.992->3.006
+    RMSE ft=0.0637  base=0.0688  THz
+[36/48] WS2_WSe2_3R (novel_pairing) ...
+    relax[ft] steps=11 conv=True fmax0=1.569 stress0=+0.40GPa da=-0.57% gap=2.992->2.976
+    relax[base] steps=10 conv=True fmax0=1.568 stress0=+0.31GPa da=-0.52% gap=2.992->2.976
+    RMSE ft=0.0634  base=0.0683  THz
+[37/48] WS2_WTe2_2H (train) ...
+    relax[ft] steps=20 conv=True fmax0=3.996 stress0=-2.15GPa da=-0.70% gap=3.089->3.082
+    relax[base] steps=20 conv=True fmax0=4.005 stress0=-2.35GPa da=-0.60% gap=3.089->3.076
+    RMSE ft=0.0897  base=0.0863  THz
+[38/48] WS2_WTe2_3R (train) ...
+    relax[ft] steps=20 conv=True fmax0=3.932 stress0=-1.85GPa da=-0.83% gap=3.089->3.059
+    relax[base] steps=20 conv=True fmax0=3.939 stress0=-2.05GPa da=-0.73% gap=3.089->3.055
+    RMSE ft=0.0997  base=0.0961  THz
+[39/48] WS2_bilayer_2H (train) ...
+    relax[ft] steps=15 conv=True fmax0=0.056 stress0=+1.02GPa da=-0.50% gap=2.932->2.946
+    relax[base] steps=15 conv=True fmax0=0.055 stress0=+0.90GPa da=-0.43% gap=2.932->2.943
+    RMSE ft=0.0611  base=0.0728  THz
+[40/48] WS2_bilayer_3R (train) ...
+    relax[ft] steps=15 conv=True fmax0=0.075 stress0=+1.09GPa da=-0.51% gap=2.932->2.917
+    relax[base] steps=15 conv=True fmax0=0.072 stress0=+0.98GPa da=-0.45% gap=2.932->2.910
+    RMSE ft=0.0644  base=0.0772  THz
+[41/48] WSe2 (train) ...
+    relax[ft] steps=5 conv=True fmax0=0.003 stress0=+0.42GPa da=-0.57% gap=0.000->0.000
+    relax[base] steps=5 conv=True fmax0=0.004 stress0=+0.33GPa da=-0.46% gap=0.000->0.000
+    RMSE ft=0.0479  base=0.0518  THz
+[42/48] WSe2_WTe2_2H (train) ...
+    relax[ft] steps=19 conv=True fmax0=2.023 stress0=-0.17GPa da=-0.68% gap=3.149->3.140
+    relax[base] steps=19 conv=True fmax0=2.020 stress0=-0.45GPa da=-0.45% gap=3.149->3.137
+    RMSE ft=0.0575  base=0.0466  THz
+[43/48] WSe2_WTe2_3R (train) ...
+    relax[ft] steps=19 conv=True fmax0=1.996 stress0=-0.09GPa da=-0.70% gap=3.149->3.141
+    relax[base] steps=19 conv=True fmax0=1.996 stress0=-0.37GPa da=-0.47% gap=3.149->3.138
+    RMSE ft=0.0580  base=0.0458  THz
+[44/48] WSe2_bilayer_2H (train) ...
+    relax[ft] steps=13 conv=True fmax0=0.011 stress0=+0.87GPa da=-0.58% gap=3.052->3.053
+    relax[base] steps=14 conv=True fmax0=0.010 stress0=+0.71GPa da=-0.48% gap=3.052->3.052
+    RMSE ft=0.0583  base=0.0518  THz
+[45/48] WSe2_bilayer_3R (train) ...
+    relax[ft] steps=15 conv=True fmax0=0.051 stress0=+0.89GPa da=-0.57% gap=3.052->3.047
+    relax[base] steps=8 conv=True fmax0=0.050 stress0=+0.74GPa da=-0.47% gap=3.052->3.043
+    RMSE ft=0.0554  base=0.0485  THz
+[46/48] WTe2 (train) ...
+    relax[ft] steps=6 conv=True fmax0=0.010 stress0=+0.20GPa da=-0.41% gap=0.000->0.000
+    relax[base] steps=5 conv=True fmax0=0.007 stress0=+0.05GPa da=-0.08% gap=0.000->0.000
+    RMSE ft=0.0688  base=0.0588  THz
+[47/48] WTe2_bilayer_2H (train) ...
+    relax[ft] steps=15 conv=True fmax0=0.018 stress0=+0.43GPa da=-0.43% gap=3.246->3.238
+    relax[base] steps=16 conv=True fmax0=0.018 stress0=+0.14GPa da=-0.11% gap=3.246->3.232
+    RMSE ft=0.0334  base=0.0302  THz
+[48/48] WTe2_bilayer_3R (train) ...
+    relax[ft] steps=18 conv=True fmax0=0.041 stress0=+0.39GPa da=-0.36% gap=3.246->3.243
+    relax[base] steps=19 conv=True fmax0=0.042 stress0=+0.10GPa da=-0.05% gap=3.246->3.238
+    RMSE ft=0.0302  base=0.0364  THz
+
+Wrote per-material results → phonon_comparisons/v7_tmd_lrealf_omat_baresub_e20_template_relaxcell_eval/results.csv
+
+== val (n=3) ==
+  RMSE (THz)   fine-tuned: mean=0.0673 median=0.0694
+               baseline:   mean=0.0621 median=0.0696
+  fine-tune improves on baseline: 1/3 materials
+
+== novel_pairing (n=6) ==
+  RMSE (THz)   fine-tuned: mean=0.0674 median=0.0636
+               baseline:   mean=0.0644 median=0.0686
+  fine-tune improves on baseline: 2/6 materials
+
+== train (n=39) ==
+  RMSE (THz)   fine-tuned: mean=0.0596 median=0.0581
+               baseline:   mean=0.0564 median=0.0518
+  fine-tune improves on baseline: 14/39 materials
