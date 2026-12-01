@@ -1,0 +1,7 @@
+NVIDIA A100-SXM4-40GB, 40960 MiB
+Traceback (most recent call last):
+  File "/pscratch/sd/k/kaigow/twist/nequix/scripts/eval_gamma_interlayer_modes.py", line 35, in <module>
+    from eval_healthy2d_finetune import (  # noqa: E402
+  File "/pscratch/sd/k/kaigow/twist/nequix/scripts/eval_healthy2d_finetune.py", line 39, in <module>
+    import phonopy
+ModuleNotFoundError: No module named 'phonopy'

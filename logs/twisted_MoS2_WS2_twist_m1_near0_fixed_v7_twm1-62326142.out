@@ -1,0 +1,7 @@
+NVIDIA A100-SXM4-40GB, 40960 MiB
+Traceback (most recent call last):
+  File "/pscratch/sd/k/kaigow/twist/nequix/scripts/eval_twisted_phonons.py", line 42, in <module>
+    from compare_phonon_dispersion import HEX_BAND_LABELS, band_path_from_spec, hex_band_line_for_cell  # noqa: E402
+  File "/pscratch/sd/k/kaigow/twist/nequix/scripts/compare_phonon_dispersion.py", line 29, in <module>
+    import phonopy
+ModuleNotFoundError: No module named 'phonopy'

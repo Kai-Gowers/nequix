@@ -1,0 +1,4 @@
+NVIDIA A100-SXM4-40GB, 40960 MiB
+error: Could not acquire lock
+  Caused by: Could not acquire lock for `/global/homes/k/kaigow/.cache/uv` at `/global/homes/k/kaigow/.cache/uv/.lock`
+  Caused by: failed to lock `/global/homes/k/kaigow/.cache/uv/.lock`: Unknown error 524 (os error 524)
