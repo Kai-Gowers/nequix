@@ -1,0 +1,49 @@
+NVIDIA A100-SXM4-40GB, 40960 MiB
+[1/47] MoS2_MoSe2_2H (train) 105s  label_bare krelax x/z = 22.247/75.32 meV/Å⁴
+[2/47] MoS2_MoSe2_3R (train) 85s  label_bare krelax x/z = 23.813/64.82 meV/Å⁴
+[3/47] MoS2_MoTe2_2H (train) 86s  label_bare krelax x/z = 25.575/76.76 meV/Å⁴
+[4/47] MoS2_MoTe2_3R (train) 17s  label_bare krelax x/z = 28.290/67.70 meV/Å⁴
+[5/47] MoS2_WS2_2H (train) 17s  label_bare krelax x/z = 19.662/72.63 meV/Å⁴
+[6/47] MoS2_WS2_3R (train) 147s  label_bare krelax x/z = 21.179/71.65 meV/Å⁴
+[7/47] MoS2_WSe2_2H (train) 37s  label_bare krelax x/z = 22.795/72.68 meV/Å⁴
+[8/47] MoS2_WSe2_3R (val) 77s  label_bare krelax x/z = 25.650/67.33 meV/Å⁴
+[9/47] MoS2_WTe2_2H (train) 17s  label_bare krelax x/z = 26.412/77.74 meV/Å⁴
+[10/47] MoS2_WTe2_3R (train) 17s  label_bare krelax x/z = 28.400/64.76 meV/Å⁴
+[11/47] MoS2_bilayer_2H (val) 17s  label_bare krelax x/z = 19.762/73.06 meV/Å⁴
+[12/47] MoS2_bilayer_3R (train) 105s  label_bare krelax x/z = 21.387/65.73 meV/Å⁴
+[13/47] MoSe2_MoTe2_2H (train) 103s  label_bare krelax x/z = 24.797/61.93 meV/Å⁴
+[14/47] MoSe2_MoTe2_3R (train) 83s  label_bare krelax x/z = 28.190/56.22 meV/Å⁴
+[15/47] MoSe2_WS2_2H (train) 17s  label_bare krelax x/z = 23.041/76.92 meV/Å⁴
+[16/47] MoSe2_WS2_3R (train) 17s  label_bare krelax x/z = 20.948/67.07 meV/Å⁴
+[17/47] MoSe2_WSe2_2H (novel_pairing) 37s  label_bare krelax x/z = 22.796/72.60 meV/Å⁴
+[18/47] MoSe2_WSe2_3R (novel_pairing) 104s  label_bare krelax x/z = 21.780/62.33 meV/Å⁴
+[19/47] MoSe2_WTe2_2H (val) 84s  label_bare krelax x/z = 29.813/61.68 meV/Å⁴
+[20/47] MoSe2_WTe2_3R (train) 16s  label_bare krelax x/z = 29.310/57.05 meV/Å⁴
+[21/47] MoSe2_bilayer_2H (train) 37s  label_bare krelax x/z = 22.726/70.89 meV/Å⁴
+[22/47] MoSe2_bilayer_3R (train) 36s  label_bare krelax x/z = 21.127/61.34 meV/Å⁴
+[23/47] MoTe2_WS2_2H (novel_pairing) 17s  label_bare krelax x/z = 24.395/66.80 meV/Å⁴
+[24/47] MoTe2_WS2_3R (novel_pairing) 86s  label_bare krelax x/z = 15.324/63.27 meV/Å⁴
+[25/47] MoTe2_WSe2_2H (train) 16s  label_bare krelax x/z = 27.056/58.03 meV/Å⁴
+[26/47] MoTe2_WSe2_3R (train) 85s  label_bare krelax x/z = 22.138/53.24 meV/Å⁴
+[27/47] MoTe2_WTe2_2H (train) 82s  label_bare krelax x/z = 31.085/58.41 meV/Å⁴
+[28/47] MoTe2_WTe2_3R (train) 82s  label_bare krelax x/z = 27.340/52.66 meV/Å⁴
+[29/47] MoTe2_bilayer_2H (train) 13s  label_bare krelax x/z = 30.269/59.47 meV/Å⁴
+[30/47] MoTe2_bilayer_3R (train) 97s  label_bare krelax x/z = 24.585/56.21 meV/Å⁴
+[31/47] WS2_WSe2_2H (novel_pairing) 17s  label_bare krelax x/z = 23.584/75.04 meV/Å⁴
+[32/47] WS2_WSe2_3R (novel_pairing) 17s  label_bare krelax x/z = 25.530/69.35 meV/Å⁴
+[33/47] WS2_WTe2_2H (train) 17s  label_bare krelax x/z = 24.913/72.15 meV/Å⁴
+[34/47] WS2_WTe2_3R (train) 17s  label_bare krelax x/z = 27.859/65.44 meV/Å⁴
+[35/47] WS2_bilayer_2H (train) 17s  label_bare krelax x/z = 20.358/73.99 meV/Å⁴
+[36/47] WS2_bilayer_3R (train) 17s  label_bare krelax x/z = 19.443/64.30 meV/Å⁴
+[37/47] WSe2_WTe2_2H (train) 16s  label_bare krelax x/z = 29.839/64.53 meV/Å⁴
+[38/47] WSe2_WTe2_3R (train) 16s  label_bare krelax x/z = 27.107/55.50 meV/Å⁴
+[39/47] WSe2_bilayer_2H (train) 37s  label_bare krelax x/z = 21.660/69.17 meV/Å⁴
+[40/47] WSe2_bilayer_3R (train) 36s  label_bare krelax x/z = 19.925/64.44 meV/Å⁴
+[41/47] WTe2_bilayer_2H (train) 95s  label_bare krelax x/z = 30.619/56.49 meV/Å⁴
+[42/47] WTe2_bilayer_3R (train) 14s  label_bare krelax x/z = 26.220/52.04 meV/Å⁴
+[43/47] MoS2_twist_m1_near0 (twisted) 115s  label_bare krelax x/z = 0.025/59.80 meV/Å⁴
+[44/47] MoS2_WS2_twist_m1_near0 (twisted) 45s
+[45/47] MoS2_twist_m2_near0 (twisted) 96s
+[46/47] MoS2_WS2_twist_m2_near0 (twisted) 23s
+[47/47] MoS2_twist_m3_near0 (twisted) 149s
+wrote /pscratch/sd/k/kaigow/twist/nequix/phonon_comparisons/rigid_layer_stiffness_2026-12-01/stiffness.csv (556 rows)

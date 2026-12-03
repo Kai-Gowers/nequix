@@ -1,0 +1,14 @@
+NVIDIA A100-SXM4-40GB, 40960 MiB
+v7_lrealf_all48  MoS2_twist_m1_near0      fixed   
+   raw  {'gamma_opt3': [-0.0, 0.0, 0.8612], 'band_min': -0.1658, 'nearG_GM_min': -0.1658, 'nearG_GK_min': -0.1658, 'mesh_min': -0.1123, 'mesh_n_neg': 12, 'GM_char_z': 0.0}
+   proj {'gamma_opt3': [0.0, 0.0, 0.8612], 'band_min': -0.1666, 'nearG_GM_min': -0.1666, 'nearG_GK_min': -0.1666, 'mesh_min': -0.1136, 'mesh_n_neg': 5, 'GM_char_z': 0.0}  Δbands>1THz 0.00059
+v7_lrealf_all48  MoS2_twist_m1_near0      relaxpos
+   raw  {'gamma_opt3': [-0.0, -0.0, 1.0488], 'band_min': -0.1417, 'nearG_GM_min': -0.1417, 'nearG_GK_min': -0.1417, 'mesh_min': -0.0724, 'mesh_n_neg': 8, 'GM_char_z': 0.0}
+   proj {'gamma_opt3': [0.0, 0.0, 1.0488], 'band_min': -0.1425, 'nearG_GM_min': -0.1425, 'nearG_GK_min': -0.1425, 'mesh_min': -0.0739, 'mesh_n_neg': 3, 'GM_char_z': 0.0}  Δbands>1THz 0.00046
+v7_lrealf_all48  MoS2_WS2_twist_m1_near0  fixed   
+   raw  {'gamma_opt3': [-0.0, 0.0, 0.7917], 'band_min': -0.156, 'nearG_GM_min': -0.156, 'nearG_GK_min': -0.156, 'mesh_min': -0.1062, 'mesh_n_neg': 8, 'GM_char_z': 0.0}
+   proj {'gamma_opt3': [0.0, 0.0, 0.7917], 'band_min': -0.1566, 'nearG_GM_min': -0.1566, 'nearG_GK_min': -0.1566, 'mesh_min': -0.1072, 'mesh_n_neg': 5, 'GM_char_z': 0.0}  Δbands>1THz 0.00026
+v7_lrealf_all48  MoS2_WS2_twist_m1_near0  relaxpos
+   raw  {'gamma_opt3': [-0.0, 0.0, 0.9945], 'band_min': -0.1293, 'nearG_GM_min': -0.1293, 'nearG_GK_min': -0.1293, 'mesh_min': -0.0613, 'mesh_n_neg': 3, 'GM_char_z': 0.0}
+   proj {'gamma_opt3': [0.0, 0.0, 0.9945], 'band_min': -0.1297, 'nearG_GM_min': -0.1297, 'nearG_GK_min': -0.1297, 'mesh_min': -0.0623, 'mesh_n_neg': 3, 'GM_char_z': 0.0}  Δbands>1THz 0.00033
+[2026-12-01T23:09:27.612] error: *** JOB 62380898 ON nid001077 CANCELLED AT 2026-12-01T23:09:27 DUE to SIGNAL Terminated ***
