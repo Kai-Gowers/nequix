@@ -1,0 +1,9 @@
+NVIDIA A100-SXM4-40GB, 40960 MiB
+[1/7] MoS2_bilayer_2H (val) 64s  label_bare krelax x/z = 19.762/73.06 meV/Å⁴
+[2/7] MoS2_bilayer_3R (train) 79s  label_bare krelax x/z = 21.387/65.73 meV/Å⁴
+[3/7] MoS2_twist_m1_near0 (twisted) 85s  label_bare krelax x/z = 0.025/59.80 meV/Å⁴
+[4/7] MoS2_WS2_twist_m1_near0 (twisted) 34s
+[5/7] MoS2_twist_m2_near0 (twisted) 67s
+[6/7] MoS2_WS2_twist_m2_near0 (twisted) 17s
+[7/7] MoS2_twist_m3_near0 (twisted) 109s
+wrote phonon_comparisons/rigid_layer_stiffness_cotrain_2026-12-02/stiffness.csv (62 rows)

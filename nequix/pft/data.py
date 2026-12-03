@@ -41,6 +41,10 @@ class PhononDataset(AseDBDataset):
             atoms.info.update(row.data)
         graph = preprocess_graph(atoms, self.atomic_indices, self.cutoff, True)
         graph["hessian"] = atoms.info["hessian"].astype(np.float32)
+        # optional collective (interlayer shear) directions for the shear-stiffness loss term
+        for k in ("shear_v", "shear_hv"):
+            if k in atoms.info:
+                graph[k] = np.asarray(atoms.info[k], dtype=np.float32)
         return graph
 
     def __getitem__(self, idx: int) -> jraph.GraphsTuple:
@@ -48,4 +52,13 @@ class PhononDataset(AseDBDataset):
         graph = dict_to_graphstuple(graph_dict)
         # use 0 col for validation, otherwise random col
         col = self.rng.randint(0, graph_dict["hessian"].shape[1]) if self.random_col else 0
-        return add_hessian_col_to_graph(graph, graph_dict["hessian"], col)
+        graph = add_hessian_col_to_graph(graph, graph_dict["hessian"], col)
+        if "shear_v" in graph_dict:
+            graph = graph._replace(
+                nodes={
+                    **graph.nodes,
+                    "shear_v": graph_dict["shear_v"],
+                    "shear_hv": graph_dict["shear_hv"],
+                }
+            )
+        return graph

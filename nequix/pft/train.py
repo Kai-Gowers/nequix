@@ -36,6 +36,8 @@ def loss(
     checkpoint_grad_energy=False,
     hessian_loss_relative=False,
     hessian_rel_eps=0.05,
+    shear_weight=0.0,
+    shear_vec_weight=1.0,
 ):
     def total_energy_fn(positions_eps: tuple[jax.Array, jax.Array]):
         positions, eps = positions_eps
@@ -127,11 +129,59 @@ def loss(
         )
     hessian_loss = jnp.sum(hessian_abs_err * node_mask[:, None]) / (3 * jnp.sum(node_mask))
 
+    # Interlayer shear-stiffness term (opt-in, shear_weight > 0). Rows carry node fields
+    # shear_v (n, n_dir, 3): collective directions scaled so that v.H.v is a stiffness per in-plane
+    # area in meV/A^4 (e.g. rigid relative layer slide, DFT-relaxed shear pattern), and
+    # shear_hv = H_label v. The per-element Hessian loss barely sees these collective sums (a twisted
+    # bilayer's Gamma shear stiffness is a ~1 % remainder of near-cancelling terms), so match
+    #   |v.H_model.v - v.H_label.v|                       (stiffness along v)
+    #   + shear_vec_weight * sum_i |(H_model v - H_label v)_i| |v_i|   (response incl. in-layer forces)
+    # per structure and direction, averaged over structures that carry nonzero directions.
+    shear_loss = 0.0
+    shear_k_mae = 0.0
+    if shear_weight > 0.0:
+        seg = node_graph_idx(graph)
+        n_graph = graph.n_node.shape[0]
+        sv = jnp.where(node_mask[:, None, None], graph.nodes["shear_v"], 0.0)
+        shv = jnp.where(node_mask[:, None, None], graph.nodes["shear_hv"], 0.0)
+        has = jraph.segment_sum(jnp.sum(sv**2, axis=(1, 2)), seg, n_graph, indices_are_sorted=True)
+        has = (has > 0.0) & graph_mask
+        n_dir = sv.shape[1]
+        k_err_tot = 0.0
+        vec_tot = 0.0
+        for d in range(n_dir):
+            hv_d, _ = jax.jvp(
+                grad_energy,
+                ((graph.nodes["positions"], eps),),
+                ((sv[:, d, :], eps),),
+                has_aux=True,
+            )[1]
+            hv_d = jnp.where(node_mask[:, None], hv_d, 0.0)
+            k_model = jraph.segment_sum(
+                jnp.sum(sv[:, d, :] * hv_d, axis=-1), seg, n_graph, indices_are_sorted=True
+            )
+            k_label = jraph.segment_sum(
+                jnp.sum(sv[:, d, :] * shv[:, d, :], axis=-1), seg, n_graph, indices_are_sorted=True
+            )
+            vec = jraph.segment_sum(
+                jnp.linalg.norm(hv_d - shv[:, d, :] + 1e-12, axis=-1)
+                * jnp.linalg.norm(sv[:, d, :], axis=-1),
+                seg,
+                n_graph,
+                indices_are_sorted=True,
+            )
+            k_err_tot = k_err_tot + jnp.where(has, jnp.abs(k_model - k_label), 0.0)
+            vec_tot = vec_tot + jnp.where(has, vec, 0.0)
+        n_has = jnp.maximum(jnp.sum(has), 1)
+        shear_k_mae = jnp.sum(k_err_tot) / (n_dir * n_has)
+        shear_loss = shear_k_mae + shear_vec_weight * jnp.sum(vec_tot) / (n_dir * n_has)
+
     total_loss = (
         energy_weight * energy_loss_per_atom
         + force_weight * force_loss
         + stress_weight * stress_loss
         + hessian_weight * hessian_loss
+        + shear_weight * shear_loss
     )
 
     # metrics:
@@ -161,6 +211,7 @@ def loss(
         "force_mae": force_mae,
         "stress_mae_per_atom": stress_mae_per_atom,
         "hessian_mae_per_atom": hessian_mae_per_atom,
+        **({"shear_k_mae": shear_k_mae, "shear_loss": shear_loss} if shear_weight > 0.0 else {}),
     }
 
 
@@ -174,6 +225,8 @@ def evaluate(
     checkpoint_grad_energy=False,
     hessian_loss_relative=False,
     hessian_rel_eps=0.05,
+    shear_weight=0.0,
+    shear_vec_weight=1.0,
 ):
     total_metrics = defaultdict(int)
     total_count = 0
@@ -189,6 +242,8 @@ def evaluate(
             checkpoint_grad_energy,
             hessian_loss_relative,
             hessian_rel_eps,
+            shear_weight,
+            shear_vec_weight,
         )
         total_metrics["loss"] += val_loss * n_graphs
         for k, v in metrics.items():
@@ -387,6 +442,8 @@ def train(config_path):
             checkpoint_grad_energy=config["checkpoint_grad_energy"],
             hessian_loss_relative=config.get("hessian_loss_relative", False),
             hessian_rel_eps=config.get("hessian_rel_eps", 0.05),
+            shear_weight=config.get("shear_weight", 0.0),
+            shear_vec_weight=config.get("shear_vec_weight", 1.0),
         )
 
     extra_train_loss_fn = partial(
@@ -394,6 +451,8 @@ def train(config_path):
         energy_weight=config.get("extra_energy_weight", original_config["energy_weight"]),
         force_weight=config.get("extra_force_weight", original_config["force_weight"]),
         stress_weight=config.get("extra_stress_weight", original_config["stress_weight"]),
+        # "huber" (default, unchanged behaviour) | "mae" | "mse": see nequix.train.loss
+        loss_type=config.get("extra_loss_type", "huber"),
     )
 
     @eqx.filter_jit(donate="all")
@@ -489,6 +548,8 @@ def train(config_path):
                 config["checkpoint_grad_energy"],
                 config.get("hessian_loss_relative", False),
                 config.get("hessian_rel_eps", 0.05),
+                config.get("shear_weight", 0.0),
+                config.get("shear_vec_weight", 1.0),
             )
 
             if val_metrics["loss"] < best_val_loss:

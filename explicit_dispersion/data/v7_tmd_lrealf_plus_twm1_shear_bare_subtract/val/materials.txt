@@ -1,0 +1,6 @@
+# rows of explicit_dispersion/data/v7_tmd_lrealf_bare_subtract/val/dataset.aselmdb verbatim + shear_v/shear_hv (build_shear_stiffness_dataset.py)
+# Generated: uv run python explicit_dispersion/build_shear_stiffness_dataset.py --source-train explicit_dispersion/data/v7_tmd_lrealf_plus_twm1_bare_subtract/train/dataset.aselmdb --source-val explicit_dispersion/data/v7_tmd_lrealf_bare_subtract/val/dataset.aselmdb --output-root explicit_dispersion/data/v7_tmd_lrealf_plus_twm1_shear_bare_subtract
+
+MoS2_WSe2_3R
+MoS2_bilayer_2H
+MoSe2_WTe2_2H

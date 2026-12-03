@@ -1,0 +1,15 @@
+NVIDIA A100-SXM4-40GB, 40960 MiB
+D3 added to: finetuned; DFT references: ../workflow/FINAL_RESULTS_TWISTED
+
+=== MoS2_WS2_twist_m2_near0: 114 atoms, a_m=13.76 A, theta=, k=1 (114 supercell atoms), relax=none
+  phonons[ft] supercell 114 atoms, Hessian+bands 46 s; Gamma acoustic before ASR [-0.0009 -0.0007  0.0008] -> after [-0. -0.  0.] THz; lowest Gamma optical [0.075 0.075 0.906] THz; min -0.0107, max 13.985 THz
+  DOS[ft] mesh [34, 34, 1] sigma None THz: MAE vs DFT per atom 0-5 THz 0.02171, all 0.03657; RMSE 0-5 THz 0.06577, all 0.10712 -> phonon_comparisons/twisted/MoS2_WS2_twist_m2_near0/fixed_v7_twm1_cotrain/dos/MoS2_WS2_twist_m2_near0_ft_dos.dat
+  vs DFT[ft] on the DFT [1, 1, 1] supercell (114 atoms, 24 s): RMSE 0.0131 THz (<2 THz: 0.0236), max |err| 0.1089; Gamma lowest optical DFT 0.0119;0.0120;1.0150 vs model 0.0754;0.0754;0.9061
+  phonons[base] supercell 114 atoms, Hessian+bands 43 s; Gamma acoustic before ASR [-0.0009 -0.0005  0.0008] -> after [-0.  0.  0.] THz; lowest Gamma optical [0.12  0.12  1.136] THz; min -0.0060, max 13.811 THz
+  DOS[base] mesh [34, 34, 1] sigma None THz: MAE vs DFT per atom 0-5 THz 0.03694, all 0.07939; RMSE 0-5 THz 0.09231, all 0.17723 -> phonon_comparisons/twisted/MoS2_WS2_twist_m2_near0/fixed_v7_twm1_cotrain/dos/MoS2_WS2_twist_m2_near0_base_dos.dat
+  vs DFT[base] on the DFT [1, 1, 1] supercell (114 atoms, 24 s): RMSE 0.1315 THz (<2 THz: 0.0690), max |err| 0.4820; Gamma lowest optical DFT 0.0119;0.0120;1.0150 vs model 0.1202;0.1202;1.1364
+
+name                        theta  atoms  k steps  conv fol  slide    gap     minF    G-ASR  t_ph(s)
+MoS2_WS2_twist_m2_near0         -    114  1     -     -   0    nan    nan  -0.0107   0.0000       46
+
+Wrote phonon_comparisons/twisted/MoS2_WS2_twist_m2_near0/fixed_v7_twm1_cotrain/results.csv

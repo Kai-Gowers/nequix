@@ -1,0 +1,17 @@
+NVIDIA A100-SXM4-40GB, 40960 MiB
+D3 added to: finetuned; DFT references: ../workflow/FINAL_RESULTS_TWISTED
+
+=== MoS2_WS2_twist_m2_near0: 114 atoms, a_m=13.76 A, theta=13.173551107258918, k=1 (114 supercell atoms), relax=positions
+  relax[ft] steps=45 conv=True fmax 0.624->0.0008 eV/A  max_disp=0.163 A  layer_slide=0.000 A  gap 2.904->3.112 A  stress_inplane=+1.004 GPa  E/atom=-7.93651 eV
+  phonons[ft] supercell 114 atoms, Hessian+bands 47 s; Gamma acoustic before ASR [-0.0007  0.0004  0.0007] -> after [-0.  0.  0.] THz; lowest Gamma optical [0.03  0.03  0.989] THz; min -0.0125, max 13.996 THz
+  DOS[ft] mesh [34, 34, 1] sigma None THz: MAE vs DFT per atom 0-5 THz 0.02151, all 0.03286; RMSE 0-5 THz 0.06111, all 0.09236 -> phonon_comparisons/twisted/MoS2_WS2_twist_m2_near0/relaxpos_v7_twm1_cotrain/dos/MoS2_WS2_twist_m2_near0_ft_dos.dat
+  vs DFT[ft] on the DFT [1, 1, 1] supercell (114 atoms, 24 s): RMSE 0.0141 THz (<2 THz: 0.0186), max |err| 0.0586; Gamma lowest optical DFT 0.0119;0.0120;1.0150 vs model 0.0297;0.0298;0.9890
+  relax[base] steps=49 conv=True fmax 0.785->0.0007 eV/A  max_disp=0.540 A  layer_slide=0.000 A  gap 2.904->3.960 A  stress_inplane=-3.478 GPa  E/atom=-7.56881 eV
+  phonons[base] supercell 114 atoms, Hessian+bands 45 s; Gamma acoustic before ASR [-0.0009 -0.0008  0.0011] -> after [-0. -0.  0.] THz; lowest Gamma optical [0.105 0.105 0.787] THz; min -0.0058, max 13.792 THz
+  DOS[base] mesh [34, 34, 1] sigma None THz: MAE vs DFT per atom 0-5 THz 0.03084, all 0.08017; RMSE 0-5 THz 0.07762, all 0.18166 -> phonon_comparisons/twisted/MoS2_WS2_twist_m2_near0/relaxpos_v7_twm1_cotrain/dos/MoS2_WS2_twist_m2_near0_base_dos.dat
+  vs DFT[base] on the DFT [1, 1, 1] supercell (114 atoms, 23 s): RMSE 0.1646 THz (<2 THz: 0.0720), max |err| 0.4958; Gamma lowest optical DFT 0.0119;0.0120;1.0150 vs model 0.1052;0.1052;0.7870
+
+name                        theta  atoms  k steps  conv fol  slide    gap     minF    G-ASR  t_ph(s)
+MoS2_WS2_twist_m2_near0     13.17    114  1    45  True   0  0.000  3.112  -0.0125   0.0000       47
+
+Wrote phonon_comparisons/twisted/MoS2_WS2_twist_m2_near0/relaxpos_v7_twm1_cotrain/results.csv
