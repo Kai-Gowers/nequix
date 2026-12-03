@@ -49,7 +49,7 @@ def load(args):
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--output-root", type=Path, required=True)
-    p.add_argument("--slide-repeat", type=int, default=16)
+    p.add_argument("--slide-repeat", type=int, default=16, help="0 = no slide rows (registry scan only)")
     p.add_argument("--nproc", type=int, default=16)
     a = p.parse_args()
     if a.output_root.exists():
@@ -65,10 +65,11 @@ def main():
             if len(cfgs) != 89:
                 sys.exit(f"{m}: {len(cfgs)}/89 scan configs")
             jobs[split] += [(c, "registry_scan6", m) for c in cfgs]
-    slide = sorted(c for c in SLIDE.iterdir() if (c / "OUTCAR").exists())
-    if len(slide) != 19:
-        sys.exit(f"slide: {len(slide)}/19 configs")
-    jobs["train"] += [(c, "twisted_slide", "MoS2_twist_m1_near0") for c in slide]
+    if a.slide_repeat > 0:  # --slide-repeat 0 = registry-scan-only ablation (2026-12-03)
+        slide = sorted(c for c in SLIDE.iterdir() if (c / "OUTCAR").exists())
+        if len(slide) != 19:
+            sys.exit(f"slide: {len(slide)}/19 configs")
+        jobs["train"] += [(c, "twisted_slide", "MoS2_twist_m1_near0") for c in slide]
 
     with Pool(a.nproc) as pool:
         res = {s: pool.map(load, j, chunksize=8) for s, j in jobs.items()}

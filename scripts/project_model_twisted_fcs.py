@@ -36,6 +36,10 @@ CK = ROOT / "checkpoints"
 MODELS = {
     "v7_lrealf_all48": CK / "nequix-healthy-2d-pft-v7-tmd-lrealf-all48-omat-baresub-e20.nqx",
     "v7_twm1": CK / "nequix-healthy-2d-pft-v7-tmd-lrealf-plus-twm1-omat-baresub-e20.nqx",
+    # 2026-12-03: co-train models (keys = eval tags, so relaxpos_<key>/ resolves)
+    "v7_twm1_cotrain_maeextra": CK / "nequix-healthy-2d-pft-v7-tmd-lrealf-plus-twm1-cotrain-slide-registry-maeextra-omat-baresub-e20.nqx",
+    "v7_twm1_cotrain_mae_shear02": CK / "nequix-healthy-2d-pft-v7-tmd-lrealf-plus-twm1-cotrain-slide-registry-maeextra-shear02-omat-baresub-e20.nqx",
+    "v7_twm1_cotrain_mae_shear10": CK / "nequix-healthy-2d-pft-v7-tmd-lrealf-plus-twm1-cotrain-slide-registry-maeextra-shear10-omat-baresub-e20.nqx",
 }
 CELLS = ["MoS2_twist_m1_near0", "MoS2_WS2_twist_m1_near0", "MoS2_twist_m2_near0", "MoS2_WS2_twist_m2_near0", "MoS2_twist_m3_near0"]
 

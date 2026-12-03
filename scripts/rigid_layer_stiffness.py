@@ -54,6 +54,7 @@ MODELS = {
     "maeextra": CK / "nequix-healthy-2d-pft-v7-tmd-lrealf-plus-twm1-cotrain-slide-registry-maeextra-omat-baresub-e20.nqx",
     "shear02": CK / "nequix-healthy-2d-pft-v7-tmd-lrealf-plus-twm1-cotrain-slide-registry-maeextra-shear02-omat-baresub-e20.nqx",
     "shear10": CK / "nequix-healthy-2d-pft-v7-tmd-lrealf-plus-twm1-cotrain-slide-registry-maeextra-shear10-omat-baresub-e20.nqx",
+    "regonly": CK / "nequix-healthy-2d-pft-v7-tmd-lrealf-cotrain-registry-only-maeextra-omat-baresub-e20.nqx",
     "omat1": "nequix-omat-1",
 }
 TWISTED = ["MoS2_twist_m1_near0", "MoS2_WS2_twist_m1_near0", "MoS2_twist_m2_near0",
