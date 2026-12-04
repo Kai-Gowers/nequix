@@ -48,13 +48,18 @@ def per_layer_hessian(calc, sc: Atoms, top: np.ndarray) -> np.ndarray:
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--fit", type=Path, required=True)
+    ap.add_argument("--learned", type=Path, default=None, help="learned correction (.eqx) on top of the pair fit")
     ap.add_argument("--models", nargs="+", default=["v7", "maeextra", "omat1"])
     ap.add_argument("--materials", nargs="*", default=TWISTED + CONTROLS)
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
     raw = np.load(a.fit / "raw.npy")
-    einter = P.InterlayerCalculator(raw)
+    if a.learned is not None:
+        import learned as Lm
+        einter = Lm.LearnedInterlayerCalculator(raw, Lm.load(a.learned))
+    else:
+        einter = P.InterlayerCalculator(raw)
 
     from nequix.calculator import NequixCalculator
     calcs = {}
