@@ -1,7 +1,8 @@
 """Train the learned interlayer correction E_NN on top of a fixed pair fit (2026-12-03).
 
 Targets are residuals after the pair term (computed once, float64): the network only learns what the pair form misses.
-Fit set = the 33 v7-train bilayers; the 9 val/held-out bilayers are the validation set; twisted cells untouched.
+Fit set = the 33 v7-train bilayers (+ optionally the twisted MoS2 m1 cell, --twisted-train); the 9 val/held-out
+bilayers are the validation set (untwisted only, so checkpoint selection never sees twisted data).
 
 Loss terms (each divided by its pair-only value on the training set, so 1.0 = no improvement over the pair fit):
   E     scan energy residual, centred per bilayer                                   (meV/cell)
@@ -14,7 +15,7 @@ FC terms use Hessian-vector products of E_NN (forward-over-reverse) against Φ_c
 Batches hold whole bilayers (exact centring) and are padded to fixed sizes (one compilation): padding atoms have no
 edges, so they carry exactly zero energy (zero-preserving network); padding edges point far beyond the cutoff.
 
-  uv run python explicit_interlayer/train_learned.py --pair explicit_interlayer/fits/v2_ew050 \
+  uv run python explicit_interlayer/train_learned.py --pair explicit_interlayer/fits/v2_ew050 [--twisted-train MoS2_twist_m1_near0] \
       --out explicit_interlayer/learned_fits/l1
 """
 import argparse
@@ -128,7 +129,7 @@ def scan_batches(fam_rows, raw, fams_per_batch, seed):
     raw_items = []
     for grp in groups:
         items, E, Fnet, F, acfg, cfam, agrp = [], [], [], [], [], [], []
-        c = 0
+        c = goff = 0
         for f, name in enumerate(grp):
             rows = fam_rows[name]
             res = pair_residual_scan(raw, rows)
@@ -140,12 +141,13 @@ def scan_batches(fam_rows, raw, fams_per_batch, seed):
                 Fnet.append(fr[r["top"]].sum(0))
                 F.append(fr)
                 acfg.append(np.full(n, c))
-                agrp.append(f * n + np.arange(n))
+                agrp.append(goff + np.arange(n))
                 cfam.append(f)
                 c += 1
+            goff += n
         raw_items.append(dict(items=items, E=np.array(E), Fnet=np.array(Fnet), F=np.concatenate(F),
                               acfg=np.concatenate(acfg), agrp=np.concatenate(agrp), cfam=np.array(cfam),
-                              n_cfg=c, n_fam=len(grp), n_grp=len(grp) * 6, names=grp))
+                              n_cfg=c, n_fam=len(grp), n_grp=goff, names=grp))
     return raw_items
 
 
@@ -182,6 +184,7 @@ def finalize(scan_raw, fc_raw):
     na, nx, ni = sizes(scan_raw)
     ncfg = max(b["n_cfg"] for b in scan_raw)
     nfam = max(b["n_fam"] for b in scan_raw)
+    ngrp = max(b.get("n_grp", 6 * b["n_fam"]) for b in scan_raw)
     for b in scan_raw:
         d = pad_batch(b["items"], na, nx, ni)
         real_n = int(d["real"].sum())
@@ -190,7 +193,7 @@ def finalize(scan_raw, fc_raw):
                  Fnet=np.concatenate([b["Fnet"], np.zeros((ncfg - b["n_cfg"], 3))]),
                  F=np.concatenate([b["F"], np.zeros((pad, 3))]),
                  acfg=np.concatenate([b["acfg"], np.full(pad, ncfg - 1 if ncfg > b["n_cfg"] else 0)]),
-                 agrp=np.concatenate([b["agrp"], np.full(pad, nfam * 6)]),
+                 agrp=np.concatenate([b["agrp"], np.full(pad, ngrp)]),
                  cfam=np.concatenate([b["cfam"], np.full(ncfg - b["n_cfg"], nfam)]),
                  creal=np.concatenate([np.ones(b["n_cfg"], bool), np.zeros(ncfg - b["n_cfg"], bool)]))
         S.append({k: jnp.asarray(v) for k, v in d.items()})
@@ -205,7 +208,7 @@ def finalize(scan_raw, fc_raw):
         M = np.concatenate([np.concatenate(b["M"], axis=1), np.zeros((K, pad), bool)], axis=1)
         d.update(V=V, T=T, M=M)
         F_.append({k: jnp.asarray(v) for k, v in d.items()})
-    return S, F_, dict(ncfg=ncfg, nfam=nfam, K=K)
+    return S, F_, dict(ncfg=ncfg, nfam=nfam, ngrp=ngrp, K=K)
 
 
 # ------------------------------------------------------------------------------------------------- loss pieces
@@ -213,7 +216,7 @@ def graph_of(d):
     return {k: d[k] for k in ("species", "top", "xs", "xr", "xsh", "is_", "ir", "ish")}
 
 
-def scan_residuals(nn, d, ncfg, nfam):
+def scan_residuals(nn, d, ncfg, nfam, ngrp):
     g = graph_of(d)
     x = d["x"].astype(nn.embed.dtype)
     e_at, vjp = jax.vjp(lambda y: nn.atom_energies(y, g), x)
@@ -231,7 +234,7 @@ def scan_residuals(nn, d, ncfg, nfam):
     rE = 1e3 * centred(E - d["E"], d["cfam"], nfam + 1, cw)
     rN = 1e3 * (Fnet - d["Fnet"]) * cw[:, None]
     aw = d["real"].astype(x.dtype)
-    rF = 1e3 * centred(F - d["F"], d["agrp"], nfam * 6 + 1, aw)
+    rF = 1e3 * centred(F - d["F"], d["agrp"], ngrp + 1, aw)
     return rE, rN, rF, cw.sum(), aw.sum()
 
 
@@ -245,7 +248,7 @@ def fc_residuals(nn, d):
 
 
 def term_mse(nn, sb, fb, meta, nr):
-    rE, rN, rF, nc, na = scan_residuals(nn, sb, meta["ncfg"], meta["nfam"])
+    rE, rN, rF, nc, na = scan_residuals(nn, sb, meta["ncfg"], meta["nfam"], meta["ngrp"])
     r = fc_residuals(nn, fb)
     K = r.shape[0]
     half = K // 2
@@ -271,6 +274,11 @@ def main():
     ap.add_argument("--seq", default="XIXI")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--val-every", type=int, default=250)
+    ap.add_argument("--twisted-train", nargs="*", default=[], choices=["MoS2_twist_m1_near0"],
+                    help="add this twisted cell's rigid slide (cache/slide.pkl, minus the whole-bilayer control) and its "
+                         "bare cross FCs (cache/fc_twisted.pkl) to the TRAINING set")
+    ap.add_argument("--twisted-repeat", type=int, default=4,
+                    help="each twisted batch appears this many times per pass (one cell vs 33 untwisted bilayers)")
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=False)
     raw = np.load(a.pair / "raw.npy")
@@ -298,7 +306,20 @@ def main():
         tmp = cpath.with_suffix(f".tmp{np.random.randint(1 << 30)}")
         pickle.dump(prep, open(tmp, "wb"))
         tmp.replace(cpath)  # atomic: concurrent jobs never read a half-written cache
-    sb_tr, fb_tr, meta = finalize(*prep["tr"])
+    tr_scan, tr_fc = list(prep["tr"][0]), list(prep["tr"][1])
+    if a.twisted_train:
+        slide = [r for r in pickle.load(open(HERE / "cache" / "slide.pkl", "rb")) if not r["config"].startswith("ctrl")]
+        ftw = pickle.load(open(HERE / "cache" / "fc_twisted.pkl", "rb"))
+        for m in a.twisted_train:
+            assert all(r["material"] == m for r in slide)
+            sbt = scan_batches({m: slide}, raw, 1, None)
+            fbt = fc_batches({m: ftw[m]}, raw, 1, a.n_rand, a.seed + 1)
+            print(f"twisted train {m}: {len(slide)} slide configs, cross FC {ftw[m]['cross'].shape} x{a.twisted_repeat}",
+                  flush=True)
+            for k in range(a.twisted_repeat):  # spread the copies evenly through the cycle
+                tr_scan.insert((k * len(tr_scan)) // a.twisted_repeat + k, sbt[0])
+                tr_fc.insert((k * len(tr_fc)) // a.twisted_repeat + k, fbt[0])
+    sb_tr, fb_tr, meta = finalize(tr_scan, tr_fc)
     sb_va, fb_va, meta_va = finalize(*prep["va"])
     print(f"data: {len(sb_tr)}+{len(sb_va)} scan batches, {len(fb_tr)}+{len(fb_va)} FC batches, "
           f"{meta['K']} probes/bilayer ({time.time() - t0:.0f}s)", flush=True)

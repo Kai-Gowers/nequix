@@ -29,6 +29,7 @@ def main():
     ap.add_argument("--pair", type=Path, required=True)
     ap.add_argument("--model", type=Path, required=True)
     ap.add_argument("--test", action="store_true")
+    ap.add_argument("--skip-val", action="store_true", help="with --test: skip the (slow) untwisted validation")
     a = ap.parse_args()
     raw = np.load(a.pair / "raw.npy")
     calc = Lm.LearnedInterlayerCalculator(raw, Lm.load(a.model))
@@ -42,7 +43,7 @@ def main():
         area = float(np.linalg.norm(np.cross(prim.cell[0], prim.cell[1])))
         return {c: 1e3 * K[i, i] / area for i, c in enumerate("xyz")}
 
-    for m in sorted(scan):
+    for m in ([] if a.skip_val else sorted(scan)):
         k = k_area(prim_of(WF / "FINAL_RESULTS_HEALTHY" / m))
         L = lab[m]["label_bare"]
         kx, kz = float(L["krigid_x"]), float(L["krigid_z"])
@@ -61,6 +62,8 @@ def main():
               f"{kz:6.2f} ({r['kz_err_pct']:+5.1f}%)  FC rel {fe:.3f} (pair {fe_pair:.3f})", flush=True)
     for grp in ("train", "val", "novel_pairing"):
         g = [r for r in res["untwisted"] if r["split"] == grp]
+        if not g:
+            continue
         ex, ez = np.array([r["kx_err_pct"] for r in g]), np.array([r["kz_err_pct"] for r in g])
         print(f"  {grp:13s} n={len(g):2d}  shear |err| {np.abs(ex).mean():5.1f}% (bias {ex.mean():+5.1f}%)  breathing "
               f"|err| {np.abs(ez).mean():5.1f}%  FC rel {np.mean([r['fc_rel'] for r in g]):.3f} "
@@ -79,6 +82,17 @@ def main():
             res["twisted"].append({"cell": m, "kx": k["x"], "kx_dft": kx, "kz": k["z"], "kz_dft": kz})
             print(f"  {m:26s} shear {k['x']:7.3f} vs {kx:7.3f} ({100 * (k['x'] / kx - 1):+6.1f}%) | breathing "
                   f"{k['z']:6.2f} vs {kz:6.2f} ({100 * (k['z'] / kz - 1):+5.1f}%)")
+        print("\n== TEST: twisted m1 cross-FC relative error (bare PBE) ==")
+        res["twisted_fc"] = {}
+        for m, v in pickle.load(open(HERE / "cache" / "fc_twisted.pkl", "rb")).items():
+            sc = Atoms(numbers=v["numbers"], positions=v["positions"], cell=v["cell"], pbc=(True, True, False))
+            top = v["top"]
+            pc = pair_cross(raw, v)
+            H = calc.nn_hessian(sc)[np.ix_(np.where(~top)[0], np.where(top)[0])]
+            nrm = np.linalg.norm(v["cross"])
+            res["twisted_fc"][m] = {"fc_rel": float(np.linalg.norm(pc + H - v["cross"]) / nrm),
+                                    "fc_rel_pair": float(np.linalg.norm(pc - v["cross"]) / nrm)}
+            print(f"  {m:26s} FC rel {res['twisted_fc'][m]['fc_rel']:.3f} (pair {res['twisted_fc'][m]['fc_rel_pair']:.3f})")
         print("\n== TEST: m1 rigid slide ==")
         rows = pickle.load(open(HERE / "cache" / "slide.pkl", "rb"))
         meta = json.load(open(WF / "bilayer_examples_twisted_slide" / "MoS2_twist_m1_near0" / "scan.json"))

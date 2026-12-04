@@ -9,6 +9,7 @@ Every config is a static bare-PBE single point in which ONE layer is shifted rig
 
   uv run python explicit_interlayer/data.py            # -> explicit_interlayer/cache/{scan,slide}.pkl
   uv run python explicit_interlayer/data.py --fc       # -> explicit_interlayer/cache/fc.pkl
+  uv run python explicit_interlayer/data.py --fc-twisted  # -> explicit_interlayer/cache/fc_twisted.pkl
 
 Force-constant labels (--fc, added 2026-12-03 for the softening fix): the CROSS-LAYER blocks Φ(i in bottom, j in top)
 of the bare-PBE supercell force constants (FINAL_RESULTS_BARE_PBE_SUBTRACT/<bilayer>/plain_phonopy = plain
@@ -97,8 +98,66 @@ def build_fc_cache():
     pickle.dump(out, open(CACHE / "fc.pkl", "wb"))
 
 
+TWISTED_FC = ["MoS2_twist_m1_near0", "MoS2_WS2_twist_m1_near0"]
+
+
+def build_twisted_fc_cache():
+    """Bare-PBE cross blocks for the twisted m1 cells (2026-12-03, twisted-data experiment). The references are PBE+D3;
+    bare forces = VASP forces - D3 forces on each displaced supercell, then plain phonopy FCs (produce + symmetrize),
+    i.e. the same construction as FINAL_RESULTS_BARE_PBE_SUBTRACT/plain_phonopy. Checked: the same procedure WITHOUT
+    the D3 subtraction reproduces the stored plain_phonopy/FORCE_CONSTANTS cross blocks (to the CLI-vs-API symmetrizer
+    difference)."""
+    import phonopy
+    from ase import Atoms
+    from phonopy.harmonic.force_constants import compact_fc_to_full_fc
+    sys.path.insert(0, str(HERE.parent / "explicit_dispersion"))
+    from d3 import d3_efs
+
+    def produce(d, forces):
+        q = phonopy.load(str(d / "phonopy.yaml"), force_sets_filename=str(d / "FORCE_SETS"), produce_fc=False,
+                         log_level=0)
+        ds = q.dataset
+        for disp, f in zip(ds["first_atoms"], forces):
+            disp["forces"] = f
+        q.dataset = ds
+        q.produce_force_constants()
+        q.symmetrize_force_constants()
+        fc = q.force_constants
+        return compact_fc_to_full_fc(q.primitive, fc) if fc.shape[0] != fc.shape[1] else np.asarray(fc)
+
+    out = {}
+    for m in TWISTED_FC:
+        d = WORKFLOW / "FINAL_RESULTS_TWISTED" / m
+        ph = phonopy.load(str(d / "phonopy.yaml"), force_sets_filename=str(d / "FORCE_SETS"), produce_fc=False,
+                          log_level=0)
+        f_dft = [np.array(x["forces"]) for x in ph.dataset["first_atoms"]]
+        f_d3 = [d3_efs(Atoms(numbers=s.numbers, positions=s.positions, cell=s.cell, pbc=True))["forces"]
+                for s in ph.supercells_with_displacements]
+        fc_full = produce(d, f_dft)
+        stored = phonopy.load(str(d / "phonopy.yaml"), force_constants_filename=str(d / "plain_phonopy" /
+                              "FORCE_CONSTANTS"), log_level=0).force_constants
+        stored = compact_fc_to_full_fc(ph.primitive, stored) if stored.shape[0] != stored.shape[1] else stored
+        sc = ph.supercell
+        pos, cell = np.array(sc.positions), np.array(sc.cell)
+        top = layer_mask(pos, cell)
+        assert top.sum() * 2 == len(top), m
+        X = np.ix_(np.where(~top)[0], np.where(top)[0])
+        # stored = CLI `phonopy --writefc` with FC_SYMMETRY (slightly different symmetrizer): compare cross blocks
+        rep = np.linalg.norm(fc_full[X] - stored[X]) / np.linalg.norm(stored[X])
+        assert rep < 1e-2, f"{m}: reproduced plain cross FCs differ from stored by {rep:.2e} (relative)"
+        fc = produce(d, [a - b for a, b in zip(f_dft, f_d3)])
+        cross = fc[X]
+        out[m] = {"numbers": np.array(sc.numbers), "positions": pos, "cell": cell, "top": top, "cross": cross,
+                  "split": "twisted", "material": m}
+        print(f"{m}: {len(top)} atoms; plain cross FC reproduced to {rep:.1e} (rel); |cross bare| {np.linalg.norm(cross):.3f}, "
+              f"|cross pbed3| {np.linalg.norm(fc_full[X]):.3f} eV/Å²")
+    pickle.dump(out, open(CACHE / "fc_twisted.pkl", "wb"))
+
+
 def main():
     CACHE.mkdir(exist_ok=True)
+    if "--fc-twisted" in sys.argv:
+        return build_twisted_fc_cache()
     if "--fc" in sys.argv:
         return build_fc_cache()
     split_of = {m: s for s in ("train", "val", "holdout") for m in materials(s)}
