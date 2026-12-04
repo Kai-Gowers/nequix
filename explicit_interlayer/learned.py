@@ -193,12 +193,19 @@ class LearnedInterlayerCalculator:
         f = self._f(self.nn, jnp.asarray(atoms.positions, self.nn.embed.dtype), self._g(atoms))
         return self.pair.get_forces(atoms) + np.asarray(f, dtype=np.float64)
 
-    def nn_hessian(self, atoms):
+    def nn_hessian(self, atoms, chunk=48):
         n = len(atoms)
         g = self._g(atoms)
-        f = lambda xf: self.nn.energy(xf.reshape(n, 3), g)
-        H = eqx.filter_jit(jax.hessian(f))(jnp.asarray(atoms.positions, self.nn.embed.dtype).ravel())
-        return np.asarray(H, dtype=np.float64).reshape(n, 3, n, 3).transpose(0, 2, 1, 3)
+        dt = self.nn.embed.dtype
+        x0 = jnp.asarray(atoms.positions, dt).ravel()
+        # column blocks via Hessian-vector products (a full jax.hessian OOMs on 216-atom supercells)
+        hvp = eqx.filter_jit(jax.vmap(lambda nn, x, g, v: jax.jvp(
+            jax.grad(lambda xf: nn.energy(xf.reshape(n, 3), g)), (x,), (v,))[1], in_axes=(None, None, None, 0)))
+        eye = np.eye(3 * n, dtype=np.float64)
+        cols = [np.asarray(hvp(self.nn, x0, g, jnp.asarray(eye[i:i + chunk], dt)), dtype=np.float64)
+                for i in range(0, 3 * n, chunk)]
+        H = np.concatenate(cols, 0).T  # symmetric; rows of the stacked HVPs are columns
+        return H.reshape(n, 3, n, 3).transpose(0, 2, 1, 3)
 
     def get_hessian(self, atoms):
         return self.pair.get_hessian(atoms) + self.nn_hessian(atoms)
