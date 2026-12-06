@@ -61,6 +61,7 @@ def main():
     ap.add_argument("--models", nargs="*", default=list(MODELS))
     ap.add_argument("--geoms", nargs="*", default=["fixed", "relaxpos"])
     ap.add_argument("--mesh", type=int, default=24)
+    ap.add_argument("--k", type=int, default=1, help="supercell diag(k,k,1) for cells without a DFT reference")
     args = ap.parse_args()
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -70,16 +71,28 @@ def main():
     for mk in args.models:
         calc = NequixD3Calculator(NequixCalculator(model_path=str(MODELS[mk]), backend="jax", use_kernel=False))
         for cell in args.cells:
-            ref = phonopy.load(str(WF / "FINAL_RESULTS_TWISTED" / cell / "phonopy.yaml"), produce_fc=False, log_level=0)
+            ref_yaml = WF / "FINAL_RESULTS_TWISTED" / cell / "phonopy.yaml"
+            if ref_yaml.exists():
+                ref = phonopy.load(str(ref_yaml), produce_fc=False, log_level=0)
+                sc_matrix, prim_matrix = ref.supercell_matrix, ref.primitive_matrix
+            else:
+                # model-only cell (no DFT reference, e.g. small-angle m >= 4): diag(k, k, 1), as-built geometry
+                ref = None
+                sc_matrix, prim_matrix = np.diag([args.k, args.k, 1]), None
+                print(f"{cell}: no DFT reference, supercell diag({args.k},{args.k},1)", flush=True)
             for geom in args.geoms:
                 if geom == "fixed":
-                    unit = ref.unitcell
+                    if ref is not None:
+                        unit = ref.unitcell
+                    else:
+                        a = read(WF / "twisted" / "structures" / cell / "POSCAR")
+                        unit = PhonopyAtoms(symbols=a.get_chemical_symbols(), positions=a.positions, cell=a.cell[:])
                 else:
                     # geom = eval directory prefix (relaxpos, relaxfollow, relaxrattle01follow)
                     f = ROOT / "phonon_comparisons" / "twisted" / cell / f"{geom}_{mk}" / "relaxed_structures" / f"{cell}_ft.vasp"
                     a = read(f)
                     unit = PhonopyAtoms(symbols=a.get_chemical_symbols(), positions=a.positions, cell=a.cell[:])
-                ph = Phonopy(unit, supercell_matrix=ref.supercell_matrix, primitive_matrix=ref.primitive_matrix,
+                ph = Phonopy(unit, supercell_matrix=sc_matrix, primitive_matrix=prim_matrix,
                              is_symmetry=False, log_level=0)
                 from ase import Atoms
                 sc = Atoms(numbers=ph.supercell.numbers, positions=ph.supercell.positions, cell=ph.supercell.cell, pbc=True)
