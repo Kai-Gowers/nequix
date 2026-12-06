@@ -250,3 +250,148 @@ def test_sublayer_outer_parameters_matter():
     e1 = P.InterlayerCalculator(rs).get_potential_energy(a)
     e2 = P.InterlayerCalculator(rs2).get_potential_energy(a)
     assert abs(e2 - e1) > 1e-8
+
+
+# ---------------------------------------------------------------- local normals (2026-12-05)
+@pytest.fixture(scope="module")
+def raw_sub():
+    r = np.array(P.init_raw(seed=4, typing="sublayer"))
+    r += 0.3 * np.random.default_rng(11).standard_normal(r.shape)
+    r[:, 2] += 1.0  # strong transverse term so the normals matter
+    r[:, 6:] += 2.0 * np.random.default_rng(12).standard_normal((r.shape[0], 2))
+    return r
+
+
+LOCAL = ["chalc", "metal", "bond_m", "bond_x"]
+
+
+@pytest.mark.parametrize("mode", LOCAL)
+@pytest.mark.parametrize("path", [SCAN_2H, SCAN_HET, TWIST_M1])
+def test_normals_reference(path, mode):
+    a = read(path)
+    top = P.top_layer(a.positions, a.cell[:])
+    nbr, nsh, sg, kd = P.normal_neighbours(a.numbers, a.positions, a.cell[:], top, mode)
+    n = np.asarray(P.normals_of(jnp.asarray(a.positions), jnp.asarray(nbr), jnp.asarray(nsh), jnp.asarray(sg),
+                                jnp.asarray(kd)))
+    assert np.allclose(np.linalg.norm(n, axis=1), 1)
+    assert (n[:, 2] > 0.99).all()  # flat reference layers
+    assert (top[nbr] == top[:, None]).all()  # neighbours in the same layer
+    if mode == "metal":
+        assert np.isin(a.numbers[nbr], P.METALS).all()
+    if mode.startswith("bond"):
+        sub = P.atom_types(a.numbers, a.positions, a.cell[:], top, "sublayer")
+        inner = np.array([P.SUB_TYPES[k][1] == "in" for k in sub])
+        assert ((kd == 1) == inner).all()
+
+
+@pytest.mark.parametrize("mode", LOCAL)
+def test_normals_forces_fd_and_invariances(raw_sub, mode):
+    for path in (SCAN_HET, TWIST_M1):
+        a = read(path)
+        calc = P.InterlayerCalculator(raw_sub, normals=mode)
+        e = lambda b: calc.get_potential_energy(b)
+        F = calc.get_forces(a)
+        rng = np.random.default_rng(0)
+        h = 1e-4
+        for _ in range(6):
+            k, c = rng.integers(len(a)), rng.integers(3)
+            ap, am = a.copy(), a.copy()
+            ap.positions[k, c] += h
+            am.positions[k, c] -= h
+            fd = -(e(ap) - e(am)) / (2 * h)
+            assert abs(fd - F[k, c]) < 1e-6 + 1e-5 * abs(F[k, c]), (path.name, k, c, fd, F[k, c])
+        assert np.allclose(F.sum(0), 0, atol=1e-10)
+        e0 = e(a)
+        b = a.copy(); b.positions += np.array([0.37, -1.21, 0.43]); assert abs(e(b) - e0) < 1e-10
+        b = a.copy(); b.rotate(37.0, "z", rotate_cell=True); assert abs(e(b) - e0) < 1e-9
+        b = a.copy(); b.positions[:, 2] *= -1; assert abs(e(b) - e0) < 1e-9
+        b = a.copy(); b.rotate(90.0, "x", rotate_cell=True); b.rotate(-90.0, "x", rotate_cell=True)
+        assert abs(e(b) - e0) < 1e-9
+
+
+def test_normals_full_3d_rotation(raw_sub):
+    """Local normals rotate with the structure: a tilted copy (rotation about x by 20°) keeps its energy, while the
+    global-z form does not."""
+    a = read(SCAN_HET)
+    b = a.copy()
+    b.rotate(20.0, "x", rotate_cell=True)
+    for mode, invariant in (("chalc", True), ("metal", True), ("bond_m", True), ("bond_x", True), ("z", False)):
+        calc = P.InterlayerCalculator(raw_sub, normals=mode)
+        # neighbour lists/top flags are built on the tilted cell itself
+        d = abs(calc.get_potential_energy(b) - calc.get_potential_energy(a))
+        assert (d < 1e-9) == invariant, (mode, d)
+
+
+@pytest.mark.parametrize("mode,dz,tilts", [("metal", True, True), ("metal", False, False),
+                                           ("bond_m", False, True), ("bond_x", False, False)])
+def test_normals_tilt(mode, dz, tilts):
+    """Inner-S normal response to moving ONE metal of its triangle (supercell, so the 3 metals are distinct atoms):
+    ring normals tilt only for out-of-plane motion; the bond_m normal also for in-plane motion; bond_x not at all."""
+    a = make_supercell(read(SCAN_2H), np.diag([3, 3, 1]))
+    top = P.top_layer(a.positions, a.cell[:])
+    calc = P.InterlayerCalculator(np.array(P.init_raw(0, "sublayer")), normals=mode)
+    p = calc._pairs(a)
+    sub = P.atom_types(a.numbers, a.positions, a.cell[:], top, "sublayer")
+    i = next(k for k in np.where(~top)[0] if P.SUB_TYPES[sub[k]][1] == "in")
+    if mode == "metal":
+        m = p.nbr[i][0]
+    else:
+        nb = P.normal_neighbours(a.numbers, a.positions, a.cell[:], top, "bond_m")[0]
+        m = nb[i][0]
+    assert a.numbers[m] in P.METALS
+    b = a.copy()
+    b.positions[m, 2 if dz else 0] += 0.05
+    from jax.experimental import enable_x64
+    with enable_x64():
+        n0 = P.normals_of(jnp.asarray(a.positions), p.nbr, p.nbr_shift, p.nsign, p.nkind)[i]
+        n1 = P.normals_of(jnp.asarray(b.positions), p.nbr, p.nbr_shift, p.nsign, p.nkind)[i]
+    assert (float(jnp.linalg.norm(n1 - n0)) > 1e-3) == tilts
+
+
+@pytest.mark.parametrize("mode", LOCAL)
+def test_normals_hessian_and_rigid(raw_sub, mode):
+    a = read(SCAN_HET)
+    sc = make_supercell(a, np.diag([2, 2, 1]))
+    calc = P.InterlayerCalculator(raw_sub, normals=mode)
+    H = calc.get_hessian(sc)
+    n = len(sc)
+    Hm = H.transpose(0, 2, 1, 3).reshape(3 * n, 3 * n)
+    assert np.allclose(Hm, Hm.T, atol=1e-10)
+    assert np.allclose(H.sum(axis=1), 0, atol=1e-9)
+    h = 1e-4
+    for k, c in [(0, 0), (3, 2), (n - 1, 1)]:
+        ap, am = sc.copy(), sc.copy()
+        ap.positions[k, c] += h
+        am.positions[k, c] -= h
+        col = -(calc.get_forces(ap) - calc.get_forces(am)) / (2 * h)
+        assert np.allclose(col, H[:, k, :, c], atol=1e-6), np.abs(col - H[:, k, :, c]).max()
+    # rigid stiffness: direct == Hessian projection == finite difference
+    N = 3
+    sc = make_supercell(a, np.diag([N, N, 1]))
+    H = calc.get_hessian(sc)
+    na = len(a)
+    phi0 = np.zeros((na, na, 3, 3))
+    for k in range(len(sc)):
+        phi0[:, k % na] += H[:na, k]
+    top = P.top_layer(a.positions, a.cell[:])
+    s = np.where(top, 0.5, -0.5)
+    K = P.rigid_stiffness(raw_sub, a.numbers, a.positions, a.cell[:], normals=mode)
+    for c in range(3):
+        kr = np.einsum("i,j,ij->", s, s, phi0[:, :, c, c])
+        assert abs(kr - K[c, c]) < 1e-8 + 1e-6 * abs(K[c, c]), (c, kr, K[c, c])
+
+
+def test_normals_bond_m_loads_metals_in_plane(raw_sub):
+    """bond_m changes the metals' IN-plane cross-layer row sum (the DFT discrepancy); ring normals cannot (flat
+    layer: in-plane motion never tilts a flat ring)."""
+    a = read(SCAN_2H)
+    sc = make_supercell(a, np.diag([3, 3, 1]))
+    top = P.top_layer(sc.positions, sc.cell[:])
+    metal = np.isin(sc.numbers, P.METALS)
+    bm = np.where(~top & metal)[0]
+    tt = np.where(top)[0]
+    rs = {}
+    for mode in ("z", "metal", "bond_m"):
+        H = P.InterlayerCalculator(raw_sub, normals=mode).get_hessian(sc)
+        rs[mode] = H[np.ix_(bm, tt)].sum(1)[:, 0, 0].mean()
+    assert abs(rs["bond_m"] - rs["z"]) > 1e-3 * max(abs(rs["z"]), 1e-3), rs

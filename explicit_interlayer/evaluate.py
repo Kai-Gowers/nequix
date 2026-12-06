@@ -39,10 +39,13 @@ def labels():
     return out
 
 
+NORMALS = "z"  # set from the fit in main()
+
+
 def k_per_area(raw, prim):
     """Rigid stiffness (meV/Å⁴) for x, y, z from the phonopy primitive cell."""
     pos, cell = prim.positions, prim.cell
-    K = P.rigid_stiffness(raw, prim.numbers, pos, cell)
+    K = P.rigid_stiffness(raw, prim.numbers, pos, cell, normals=NORMALS)
     area = float(np.linalg.norm(np.cross(cell[0], cell[1])))
     return {c: 1e3 * K[i, i] / area for i, c in enumerate("xyz")}, K
 
@@ -56,7 +59,9 @@ def main():
     ap.add_argument("fit", type=Path)
     ap.add_argument("--test", action="store_true")
     a = ap.parse_args()
-    raw = np.load(a.fit / "raw.npy")
+    global NORMALS
+    raw, NORMALS = P.load_fit(a.fit)
+    print(f"fit {a.fit}: typing {P.typing_of(raw)}, normals {NORMALS}")
     lab = labels()
     scan = pickle.load(open(HERE / "cache" / "scan.pkl", "rb"))
     res = {"untwisted": [], "twisted": [], "slide": []}
@@ -87,11 +92,27 @@ def main():
     import fit as F
     fcs = pickle.load(open(HERE / "cache" / "fc.pkl", "rb"))
     with enable_x64():
-        fm = F.fc_metrics(jax.numpy.asarray(raw), F.pack_fc(fcs, P.typing_of(raw)))["fc_rel_err_per"]
+        if NORMALS == "z":
+            fm = F.fc_metrics(jax.numpy.asarray(raw), F.pack_fc(fcs, P.typing_of(raw)))["fc_rel_err_per"]
+        else:  # local normals: cross blocks from the full Hessian (not a sum of pair Hessians)
+            calc = P.InterlayerCalculator(raw, normals=NORMALS)
+            from ase import Atoms
+            fm = {}
+            for m, v in fcs.items():
+                at = Atoms(numbers=v["numbers"], positions=v["positions"], cell=v["cell"], pbc=(True, True, False))
+                H = calc.get_hessian(at)
+                top = v["top"]
+                C = H[np.ix_(np.where(~top)[0], np.where(top)[0])]
+                L = v["cross"].reshape(C.shape)
+                fm[m] = float(np.linalg.norm(C - L) / np.linalg.norm(L))
+        rm = F.rs_metrics(jax.numpy.asarray(raw), F.pack_rs(fcs, P.typing_of(raw), NORMALS))["rs_rel_err_per"]
     for grp in ("train", "val", "holdout"):
         e = [fm[m] for m in fcs if fcs[m]["split"] == grp]
-        print(f"  cross-layer FC rel. error {grp:8s} n={len(e):2d}  mean {np.mean(e):.3f}  max {np.max(e):.3f}")
+        r = [rm[m] for m in fcs if fcs[m]["split"] == grp]
+        print(f"  cross-layer FC rel. error {grp:8s} n={len(e):2d}  mean {np.mean(e):.3f}  max {np.max(e):.3f}"
+              f"   | row-sum rel. error mean {np.mean(r):.3f}  max {np.max(r):.3f}")
     res["fc_rel_err"] = fm
+    res["rs_rel_err"] = rm
 
     if a.test:
         print("\n== TEST: twisted cells, rigid stiffness (meV/Å⁴) ==")
@@ -115,7 +136,7 @@ def main():
         ref = next(r for r in rows if r["config"] == "ref")
         meta = json.load(open(WF / "bilayer_examples_twisted_slide" / "MoS2_twist_m1_near0" / "scan.json"))
         cfg = {c["tag"]: c for c in meta["configs"]}
-        calc = P.InterlayerCalculator(raw)
+        calc = P.InterlayerCalculator(raw, normals=NORMALS)
         from ase import Atoms
 
         def atoms(r):

@@ -54,12 +54,14 @@ def main():
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
-    raw = np.load(a.fit / "raw.npy")
+    raw, normals = P.load_fit(a.fit)
+    print(f"fit {a.fit}: typing {P.typing_of(raw)}, normals {normals}", flush=True)
     if a.learned is not None:
+        assert normals == "z", "learned correction was built on the pair form"
         import learned as Lm
         einter = Lm.LearnedInterlayerCalculator(raw, Lm.load(a.learned))
     else:
-        einter = P.InterlayerCalculator(raw)
+        einter = P.InterlayerCalculator(raw, normals=normals)
 
     from nequix.calculator import NequixCalculator
     calcs = {}

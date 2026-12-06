@@ -7,6 +7,10 @@ Loss per bilayer family (all labels are pure interlayer because the scan moves r
   * atom forces   : per-atom residual centred per (family, atom) (removes the constant intralayer residual) [meV/Å]
   * cross-layer force constants (--w-fc > 0, added 2026-12-03): Φ(i bottom, j top) of the bare-PBE plain FCs of the
     same 33 train bilayers (data.py --fc); these set the in-layer softening of the twisted Γ shear    [meV/Å²]
+  * cross-layer ROW SUMS (--w-rs > 0, added 2026-12-05): R_i = Σ_{j in other layer} Φ(i,j) (3x3) per atom of the same
+    33 train bilayers' bare-PBE FCs = force on atom i per unit rigid slide of the other layer; this is the per-atom
+    load pattern that sets the in-layer softening, its layer sum is the rigid stiffness. Works with local normals
+    (computed as a JVP of the gradient along the rigid-slide direction; the analytic --w-fc path is pair-only).
   * weak L2 of raw parameters to their initial values (keeps unseen/irrelevant pair types tame)
 
   uv run python explicit_interlayer/fit.py --out explicit_interlayer/fits/v1
@@ -30,15 +34,18 @@ import potential as P  # noqa: E402
 jax.config.update("jax_enable_x64", True)  # this process never loads Nequix; fit/test in float64
 
 
-def pack(fams: dict, typing="element"):
+def pack(fams: dict, typing="element", normals="z"):
     """Concatenate all configs of the given families into flat arrays (one global atom index space)."""
     X, atom_cfg, atom_grp, top, pi, pj, psh, pt, pcfg = [], [], [], [], [], [], [], [], []
+    NB, NSH, NSG, NKD = [], [], [], []
     E, Fnet, F, cfg_fam, names = [], [], [], [], []
     a0 = c = g0 = 0
     for f, (name, rows) in enumerate(sorted(fams.items())):
         n = len(rows[0]["numbers"])
         for r in rows:
-            p = P.build_pairs(r["numbers"], r["positions"], r["cell"], r["top"], typing=typing)
+            p = P.build_pairs(r["numbers"], r["positions"], r["cell"], r["top"], typing=typing, normals=normals)
+            if normals != "z":
+                NB.append(p.nbr + a0); NSH.append(p.nbr_shift); NSG.append(p.nsign); NKD.append(p.nkind)
             X.append(r["positions"]); atom_cfg.append(np.full(n, c)); atom_grp.append(g0 + np.arange(n))
             top.append(r["top"]); F.append(r["forces"])
             pi.append(p.i + a0); pj.append(p.j + a0); psh.append(p.shift); pt.append(p.ptype)
@@ -49,16 +56,29 @@ def pack(fams: dict, typing="element"):
             c += 1
         g0 += n
     cat = np.concatenate
-    return dict(X=jnp.asarray(cat(X)), atom_cfg=jnp.asarray(cat(atom_cfg)), atom_grp=jnp.asarray(cat(atom_grp)),
-                top=jnp.asarray(cat(top)), i=jnp.asarray(cat(pi)), j=jnp.asarray(cat(pj)),
-                sh=jnp.asarray(cat(psh)), pt=jnp.asarray(cat(pt)), pcfg=jnp.asarray(cat(pcfg)),
-                E=jnp.asarray(E), Fnet=jnp.asarray(np.array(Fnet)), F=jnp.asarray(cat(F)),
-                cfg_fam=jnp.asarray(cfg_fam), n_cfg=c, n_fam=len(fams), n_grp=g0, names=names)
+    out = dict(X=jnp.asarray(cat(X)), atom_cfg=jnp.asarray(cat(atom_cfg)), atom_grp=jnp.asarray(cat(atom_grp)),
+               top=jnp.asarray(cat(top)), i=jnp.asarray(cat(pi)), j=jnp.asarray(cat(pj)),
+               sh=jnp.asarray(cat(psh)), pt=jnp.asarray(cat(pt)), pcfg=jnp.asarray(cat(pcfg)),
+               E=jnp.asarray(E), Fnet=jnp.asarray(np.array(Fnet)), F=jnp.asarray(cat(F)),
+               cfg_fam=jnp.asarray(cfg_fam), n_cfg=c, n_fam=len(fams), n_grp=g0, names=names)
+    if normals != "z":
+        out.update(nbr=jnp.asarray(cat(NB)), nsh=jnp.asarray(cat(NSH)), nsg=jnp.asarray(cat(NSG)),
+                   nkd=jnp.asarray(cat(NKD)))
+    return out
+
+
+def _pair_terms(raw, x, d):
+    """Per-pair energies for packed data d (global z or local normals)."""
+    dv = x[d["j"]] - x[d["i"]] + d["sh"]
+    if "nbr" not in d:
+        return P.pair_energy(raw, dv, d["pt"])
+    n = P.normals_of(x, d["nbr"], d["nsh"], d["nsg"], d["nkd"])
+    return P.pair_energy(raw, dv, d["pt"], n[d["i"]], n[d["j"]])
 
 
 def predict(raw, d):
     def etot(x):
-        e = P.pair_energy(raw, x[d["j"]] - x[d["i"]] + d["sh"], d["pt"])
+        e = _pair_terms(raw, x, d)
         return jnp.sum(e), e
     (_, e_pair), g = jax.value_and_grad(etot, has_aux=True)(d["X"])
     E = jax.ops.segment_sum(e_pair, d["pcfg"], num_segments=d["n_cfg"])
@@ -112,6 +132,52 @@ def pack_fc(fcs: dict, typing="element"):
                 owner=jnp.asarray(cat(owner)), n_blk=off, n_mat=len(fcs), names=sorted(fcs))
 
 
+def pack_rs(fcs: dict, typing="element", normals="z"):
+    """All FC supercells in one global index space + per-atom row-sum labels (meV/Å²):
+    bottom atom i: Σ_{j top} Φ(i,j);  top atom j: Σ_{i bottom} Φ(j,i) = Σ_i Φ(i,j)^T."""
+    rows, L, owner = {}, [], []
+    fam = {}
+    for k, (name, v) in enumerate(sorted(fcs.items())):
+        top = v["top"]
+        nb, nt = int((~top).sum()), int(top.sum())
+        C = v["cross"].reshape(nb, nt, 3, 3)
+        lab = np.zeros((len(top), 3, 3))
+        lab[np.where(~top)[0]] = C.sum(1)
+        lab[np.where(top)[0]] = C.sum(0).transpose(0, 2, 1)
+        L.append(1e3 * lab)
+        owner.append(np.full(len(top), k))
+        fam[name] = [{"numbers": v["numbers"], "positions": v["positions"], "cell": v["cell"], "top": top,
+                      "forces": np.zeros((len(top), 3)), "energy": 0.0, "config": "fc", "split": v["split"]}]
+    d = pack(fam, typing, normals)
+    d["RS"] = jnp.asarray(np.concatenate(L))
+    d["rs_owner"] = jnp.asarray(np.concatenate(owner))
+    d["rs_names"] = sorted(fcs)
+    return d
+
+
+def rs_predict(raw, d):
+    """Model row sums (n,3,3) meV/Å²: J_c' = d(grad E)/d s_c' for a rigid shift s of the top layer;
+    bottom atoms R = J, top atoms R = −J (translation invariance: shifting the bottom = −shifting the top)."""
+    g = lambda x: jax.grad(lambda y: jnp.sum(_pair_terms(raw, y, d)))(x)
+    m = d["top"].astype(d["X"].dtype)[:, None]
+    J = jnp.stack([jax.jvp(g, (d["X"],), (m * jnp.eye(3)[c][None, :],))[1] for c in range(3)], axis=-1)  # (n,3,3)
+    return 1e3 * jnp.where(d["top"][:, None, None], -J, J)
+
+
+def rs_residual(raw, d):
+    return rs_predict(raw, d) - d["RS"]
+
+
+def rs_metrics(raw, d):
+    r = rs_residual(raw, d)
+    n = len(d["rs_names"])
+    per = jax.ops.segment_sum(jnp.sum(r**2, axis=(1, 2)), d["rs_owner"], num_segments=n)
+    lab = jax.ops.segment_sum(jnp.sum(d["RS"] ** 2, axis=(1, 2)), d["rs_owner"], num_segments=n)
+    rel = jnp.sqrt(per / lab)
+    return {"rs_rmse_meV_A2": float(jnp.sqrt(jnp.mean(r**2))), "rs_rel_err_mean": float(rel.mean()),
+            "rs_rel_err_per": {k: float(x) for k, x in zip(d["rs_names"], rel)}}
+
+
 def fc_residual(raw, f):
     hv = jax.vmap(jax.hessian(lambda dd, t: P.pair_energy(raw, dd[None, :], t[None])[0]))(f["d"], f["pt"])
     pred = jax.ops.segment_sum(-hv, f["flat"], num_segments=f["n_blk"])
@@ -140,6 +206,10 @@ def main():
     ap.add_argument("--w-fc", type=float, default=0.0, help="weight of the cross-layer force-constant loss")
     ap.add_argument("--typing", choices=["element", "sublayer"], default="element",
                     help="pair typing (2026-12-05): sublayer = chalcogens split into inner/outer (36 pair types)")
+    ap.add_argument("--normals", choices=list(P.NORMAL_MODES), default="z",
+                    help="layer normals (2026-12-05): z = global; chalc/metal = ILP ring; bond_m/bond_x = inner-chalcogen "
+                         "bond normal (see potential.py)")
+    ap.add_argument("--w-rs", type=float, default=0.0, help="weight of the cross-layer row-sum loss (meV/Å²)²")
     ap.add_argument("--init-from", type=Path, default=None,
                     help="warm start (and L2 anchor) from an earlier fit's raw.npy; element fits are lifted to "
                          "sublayer typing exactly")
@@ -154,7 +224,8 @@ def main():
     va = {m: v for m, v in fam.items() if v[0]["split"] != "train"}
     assert len(tr) == 33 and len(va) == 9, (len(tr), len(va))
     t0 = time.time()
-    dtr, dva = pack(tr, a.typing), pack(va, a.typing)
+    assert not (a.w_fc > 0 and a.normals != "z"), "--w-fc is the pair-only analytic path; use --w-rs with normals"
+    dtr, dva = pack(tr, a.typing, a.normals), pack(va, a.typing, a.normals)
     print(f"packed train {dtr['n_cfg']} cfgs / {len(dtr['i'])} pairs, val {dva['n_cfg']} / {len(dva['i'])} "
           f"({time.time() - t0:.0f}s)", flush=True)
     seen = set(np.unique(np.asarray(dtr["pt"])).tolist())
@@ -173,6 +244,9 @@ def main():
     ftr = pack_fc({m: v for m, v in fcs.items() if v["split"] == "train"}, a.typing)
     fva = pack_fc({m: v for m, v in fcs.items() if v["split"] != "train"}, a.typing)
     assert ftr["n_mat"] == 33 and fva["n_mat"] == 9
+    rtr = pack_rs({m: v for m, v in fcs.items() if v["split"] == "train"}, a.typing, a.normals)
+    rva = pack_rs({m: v for m, v in fcs.items() if v["split"] != "train"}, a.typing, a.normals)
+    fc_ok = a.normals == "z"  # analytic cross-block metric is pair-only
 
     arrays = {k: v for k, v in dtr.items() if isinstance(v, jax.Array)}
     static = {k: v for k, v in dtr.items() if not isinstance(v, jax.Array)}
@@ -184,14 +258,17 @@ def main():
     arrays["wc"] = wc
     arrays["fc"] = {k: v for k, v in ftr.items() if isinstance(v, jax.Array)}
     fstatic = {k: v for k, v in ftr.items() if not isinstance(v, jax.Array)}
+    arrays["rs"] = {k: v for k, v in rtr.items() if isinstance(v, jax.Array)}
+    rstatic = {k: v for k, v in rtr.items() if not isinstance(v, jax.Array)}
 
     def loss(raw, arr):
         rE, rN, rF = residuals(raw, {**arr, **static})
         w = arr["wc"]
         wa = w[arr["atom_cfg"]][:, None]
         lf = jnp.mean(fc_residual(raw, {**arr["fc"], **fstatic}) ** 2) if a.w_fc > 0 else 0.0
+        lr = jnp.mean(rs_residual(raw, {**arr["rs"], **rstatic}) ** 2) if a.w_rs > 0 else 0.0
         return (a.w_energy * jnp.mean(w * rE**2) + a.w_net * jnp.mean(w[:, None] * rN**2)
-                + a.w_atom * jnp.mean(wa * rF**2) + a.w_fc * lf + a.l2 * jnp.sum((raw - raw0) ** 2))
+                + a.w_atom * jnp.mean(wa * rF**2) + a.w_fc * lf + a.w_rs * lr + a.l2 * jnp.sum((raw - raw0) ** 2))
 
     sched = optax.cosine_decay_schedule(a.lr, a.steps, alpha=0.01)
     opt = optax.adam(sched)
@@ -209,21 +286,26 @@ def main():
         raw = optax.apply_updates(raw, upd)
         if k % 500 == 0 or k == a.steps:
             mt, mv = metrics(raw, dtr), metrics(raw, dva)
-            ft, fv = fc_metrics(raw, ftr), fc_metrics(raw, fva)
+            ft = fc_metrics(raw, ftr) if fc_ok else {"fc_rel_err_mean": float("nan")}
+            fv = fc_metrics(raw, fva) if fc_ok else {"fc_rel_err_mean": float("nan")}
             mt["fc_rel_err_mean"], mv["fc_rel_err_mean"] = ft["fc_rel_err_mean"], fv["fc_rel_err_mean"]
+            mt["rs_rel_err_mean"] = rs_metrics(raw, rtr)["rs_rel_err_mean"]
+            mv["rs_rel_err_mean"] = rs_metrics(raw, rva)["rs_rel_err_mean"]
             hist.append({"step": k, "loss": float(l), "train": mt, "val": mv})
             print(f"{k:6d} loss {float(l):10.3f} | train E {mt['E_rmse_meV_cell']:.2f} meV Fnet "
                   f"{mt['Fnet_rmse_meV_A']:.2f} F {mt['F_rmse_meV_A']:.2f} | val E {mv['E_rmse_meV_cell']:.2f} "
                   f"Fnet {mv['Fnet_rmse_meV_A']:.2f} F {mv['F_rmse_meV_A']:.2f} (rel {mt['F_rel_err']:.2f}/{mv['F_rel_err']:.2f}) | FC rel err train {ft['fc_rel_err_mean']:.3f} "
-                  f"val {fv['fc_rel_err_mean']:.3f}", flush=True)
+                  f"val {fv['fc_rel_err_mean']:.3f} | RS rel err train {mt['rs_rel_err_mean']:.3f} val {mv['rs_rel_err_mean']:.3f}",
+                  flush=True)
     np.save(a.out / "raw.npy", np.asarray(raw))
     params = {k: np.asarray(v).round(5).tolist() for k, v in P.constrain(raw).items()}
     # per-family val/train metrics
     per = {}
     for split, fams in (("train", tr), ("val", va)):
         for m, rows in fams.items():
-            per[m] = {"split": rows[0]["split"], **metrics(raw, pack({m: rows}, a.typing))}
-    fc_final = {"train": fc_metrics(raw, ftr), "val": fc_metrics(raw, fva)}
+            per[m] = {"split": rows[0]["split"], **metrics(raw, pack({m: rows}, a.typing, a.normals))}
+    fc_final = {"train": fc_metrics(raw, ftr), "val": fc_metrics(raw, fva)} if fc_ok else {}
+    fc_final["rowsum"] = {"train": rs_metrics(raw, rtr), "val": rs_metrics(raw, rva)}
     json.dump({"args": {k: str(v) for k, v in vars(a).items()}, "history": hist, "params": params, "fc": fc_final,
                "per_family": per, "pair_types_seen": sorted(seen)}, open(a.out / "fit.json", "w"), indent=1)
     print(f"wrote {a.out}")

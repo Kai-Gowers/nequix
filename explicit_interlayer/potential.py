@@ -21,6 +21,24 @@ carry their own interlayer coupling (the element form puts ~0 on the outer chalc
 ±17 meV/Å², and overloads metal / inner chalcogen) -> per-atom force pattern -> in-layer softening of the twisted
 Γ shear. The typing is inferred from raw.shape[0] (15 or 36), so saved raw.npy files are self-describing.
 
+Local normals (2026-12-05, ILP-style): with normals != "z", every atom i gets a normal n_i built from its in-layer
+neighbour ring (oriented +z), and the transverse term becomes ILP's symmetrised
+½[f(rho_ij) + f(rho_ji)] with rho_ij² = r² - (r·n_i)². The neighbours of a chalcogen that define n_i then feel
+registry-dependent forces when the OTHER layer slides — a 3-body, intralayer-mediated coupling that no pair sum has
+(DFT: MoS2 metal cross-FC row sum −71 in 2H vs −24 in 3R; every pair fit gives ≈ −45 for both). Modes:
+  * "z"     : global z (the 2026-12-03 form; identical energies)
+  * "chalc" : ILP-like — the 6 nearest same-layer, same-sublayer atoms (hexagonal ring)
+  * "metal" : chalcogens use their 3 nearest same-layer metals; metals their 6 nearest same-layer metals
+  * "bond_m": inner chalcogens: n ∝ x_i − centroid(3 nearest same-layer metals); all other atoms as "chalc".
+              Unlike a ring normal (which only tilts under OUT-of-plane motion of a flat ring), this tilts when a
+              metal moves IN-plane -> couples the metals' in-plane motion to the other layer's slide (the xx metal
+              load that DFT has and pair sums miss).
+  * "bond_x": inner chalcogens: n ∝ x_i − x(partner outer chalcogen of the same layer, nearest); others as "chalc".
+  Ring normal = ILP ring formula n ∝ Σ_k d_k × d_{k+1} over the azimuth-ordered ring (cyclic -> rotation invariant;
+  a 3-ring is stored as [a,a,b,b,c,c], which gives the same sum).
+Still built only from local geometry -> stacking/twist agnostic. The mode is NOT in raw.npy: it is stored in the
+fit's fit.json (args.normals) and read by load_fit().
+
 Limitation (by design, for the go/no-go check): normals are the global z axis, so rho does not follow layer bending.
 That is exact for the rigid-slide stiffness and for flat layers; local normals are needed before using this for
 flexural phonons.
@@ -116,13 +134,19 @@ def element_to_sublayer(raw_el):
     return out
 
 
-def pair_energy(raw, dvec, ptype):
-    """Energy of each interlayer pair. dvec (P,3) = r_j - r_i, ptype (P,) pair-type index."""
+def pair_energy(raw, dvec, ptype, ni=None, nj=None):
+    """Energy of each interlayer pair. dvec (P,3) = r_j - r_i, ptype (P,) pair-type index.
+    ni, nj (P,3): unit normals of atoms i and j (None = global z, the original form)."""
     p = constrain(raw)
     lam, eps, C, gam, D, mu, C2, C4 = (p[k][ptype] for k in ("lam", "eps", "C", "gam", "D", "mu", "C2", "C4"))
-    r = jnp.sqrt(jnp.sum(dvec**2, axis=-1))
-    t = (dvec[:, 0] ** 2 + dvec[:, 1] ** 2) / gam**2  # (rho/gam)^2
-    rep = jnp.exp(-(r - R0) / lam) * (eps + jnp.exp(-t) * (C + C2 * t + C4 * t**2))
+    r2 = jnp.sum(dvec**2, axis=-1)
+    r = jnp.sqrt(r2)
+    kc = lambda t: jnp.exp(-t) * (C + C2 * t + C4 * t**2)
+    if ni is None:
+        f = kc((dvec[:, 0] ** 2 + dvec[:, 1] ** 2) / gam**2)  # (rho/gam)^2
+    else:
+        f = 0.5 * (kc((r2 - jnp.sum(dvec * ni, -1) ** 2) / gam**2) + kc((r2 - jnp.sum(dvec * nj, -1) ** 2) / gam**2))
+    rep = jnp.exp(-(r - R0) / lam) * (eps + f)
     att = D * jnp.exp(-(r - R0) / mu)
     return jnp.where(r < RC, tap(r) * (rep - att), 0.0)
 
@@ -175,15 +199,97 @@ def atom_types(numbers, positions, cell, top, typing="element"):
     return out
 
 
+NORMAL_MODES = ("z", "chalc", "metal", "bond_m", "bond_x")
+
+
+def normal_neighbours(numbers, positions, cell, top, mode, sub=None):
+    """Per atom: 6 neighbour indices (n,6), Cartesian image shifts (n,6,3), a sign (n,) so that the reference normal
+    points along +z, and a kind (n,): 0 = ring normal (azimuth-ordered ring, 3-rings doubled), 1 = bond normal
+    (x_i − mean of the listed neighbours)."""
+    from ase import Atoms
+    numbers = np.asarray(numbers)
+    positions = np.asarray(positions)
+    cell = np.asarray(cell)
+    if sub is None:
+        sub = atom_types(numbers, positions, cell, top, "sublayer")
+    role = np.array([SUB_TYPES[k][1] for k in sub])
+    a = Atoms(numbers=numbers, positions=positions, cell=cell, pbc=(True, True, False))
+    ii, jj, S = neighbor_list("ijS", a, 5.0)
+    shifts = S @ cell
+    n = len(numbers)
+    nbr, nsh, kind = np.zeros((n, 6), int), np.zeros((n, 6, 3)), np.zeros(n, int)
+    metal = np.isin(numbers, METALS)
+    for i in range(n):
+        m = (ii == i) & (top[jj] == top[i])
+        if mode in ("bond_m", "bond_x") and role[i] == "in":
+            m &= metal[jj] if mode == "bond_m" else (role[jj] == "out")
+            cand, csh = jj[m], shifts[m]
+            d = positions[cand] + csh - positions[i]
+            o = np.argsort(np.linalg.norm(d, axis=1))[: (3 if mode == "bond_m" else 1)]
+            sel = np.resize(o, 6)  # 3 metals twice / the partner six times: mean unchanged
+            nbr[i], nsh[i], kind[i] = cand[sel], csh[sel], 1
+            continue
+        if mode == "metal":
+            m &= metal[jj]
+        else:  # chalc: same sublayer role (M with M, in with in, out with out)
+            m &= role[jj] == role[i]
+        cand, csh = jj[m], shifts[m]
+        d = positions[cand] + csh - positions[i]
+        o = np.argsort(np.linalg.norm(d, axis=1))
+        if mode == "metal" and not metal[i]:
+            k = 3  # chalcogen above the hollow of 3 metals
+        else:
+            k = 6  # hexagonal ring of same-type neighbours; every other one -> triangle
+        assert len(o) >= k, (i, numbers[i], len(o))
+        sel = o[:k]
+        az = np.arctan2(d[sel, 1], d[sel, 0])
+        sel = sel[np.argsort(az)]
+        if k == 3:
+            sel = np.repeat(sel, 2)
+        nbr[i], nsh[i] = cand[sel], csh[sel]
+    c = np.asarray(_normal_raw(positions[nbr] + nsh - positions[:, None, :], kind, np))
+    assert (np.abs(c[:, 2]) / np.linalg.norm(c, axis=1) > 0.9).all(), "reference normals far from z"
+    return nbr, nsh, np.sign(c[:, 2]), kind
+
+
 @dataclass
 class Pairs:
     i: np.ndarray       # bottom-layer atom
     j: np.ndarray       # top-layer atom
     shift: np.ndarray   # (P,3) Cartesian image shift: r_ij = x_j + shift - x_i
     ptype: np.ndarray   # (P,)
+    nbr: np.ndarray = None    # (n,3) normal-defining neighbours (None = global z normals)
+    nbr_shift: np.ndarray = None  # (n,3,3)
+    nsign: np.ndarray = None  # (n,)
+    nkind: np.ndarray = None  # (n,) 0 ring / 1 bond normal
 
 
-def build_pairs(numbers, positions, cell, top, cutoff=RC + 0.5, typing="element"):
+def _ring_normal(d, xp):
+    """Σ_k d_k × d_{k+1} (cyclic) for azimuth-ordered ring vectors d (n,K,3)."""
+    return xp.sum(xp.cross(d, xp.roll(d, -1, axis=1)), axis=1)
+
+
+def _normal_raw(d, kind, xp):
+    return xp.where(kind[:, None] == 1, -xp.mean(d, axis=1), _ring_normal(d, xp))
+
+
+def normals_of(x, nbr, nbr_shift, nsign, nkind=None):
+    """Unit normals (n,3) from the current positions (ring or bond normal per atom)."""
+    d = x[nbr] + nbr_shift - x[:, None, :]
+    kind = jnp.zeros(len(nsign), int) if nkind is None else nkind
+    c = _normal_raw(d, kind, jnp) * nsign[:, None]
+    return c / jnp.linalg.norm(c, axis=-1, keepdims=True)
+
+
+def _energy_arrays(raw, x, i, j, sh, pt, nbr=None, nsh=None, nsg=None, nkd=None):
+    d = x[j] - x[i] + sh
+    if nbr is None:
+        return jnp.sum(pair_energy(raw, d, pt))
+    n = normals_of(x, nbr, nsh, nsg, nkd)
+    return jnp.sum(pair_energy(raw, d, pt, n[i], n[j]))
+
+
+def build_pairs(numbers, positions, cell, top, cutoff=RC + 0.5, typing="element", normals="z"):
     """All bottom->top pairs within `cutoff` (each interlayer pair once). Skin of 0.5 Å so small displacements
     (rigid slides <= ~0.5 Å, Hessians) stay inside the list; the taper makes the energy exactly zero beyond RC."""
     from ase import Atoms
@@ -193,16 +299,19 @@ def build_pairs(numbers, positions, cell, top, cutoff=RC + 0.5, typing="element"
     i, j, S = i[keep], j[keep], S[keep]
     t = atom_types(numbers, positions, cell, top, typing)
     table = PAIR_INDEX if typing == "element" else SUB_PAIR_INDEX
-    return Pairs(i=i, j=j, shift=S @ np.asarray(cell), ptype=table[t[i], t[j]])
+    p = Pairs(i=i, j=j, shift=S @ np.asarray(cell), ptype=table[t[i], t[j]])
+    if normals != "z":
+        p.nbr, p.nbr_shift, p.nsign, p.nkind = normal_neighbours(numbers, positions, cell, top, normals)
+    return p
 
 
 def energy(raw, positions, pairs: Pairs):
-    d = positions[pairs.j] - positions[pairs.i] + pairs.shift
-    return jnp.sum(pair_energy(raw, d, pairs.ptype))
+    return _energy_arrays(raw, positions, pairs.i, pairs.j, pairs.shift, pairs.ptype, pairs.nbr, pairs.nbr_shift,
+                          pairs.nsign, pairs.nkind)
 
 
-forces_fn = jax.jit(lambda raw, x, i, j, sh, pt: -jax.grad(
-    lambda y: jnp.sum(pair_energy(raw, y[j] - y[i] + sh, pt)))(x))
+forces_fn = jax.jit(lambda raw, x, i, j, sh, pt, nbr=None, nsh=None, nsg=None, nkd=None: -jax.grad(
+    lambda y: _energy_arrays(raw, y, i, j, sh, pt, nbr, nsh, nsg, nkd))(x))
 
 
 @_x64
@@ -217,7 +326,9 @@ def hessian(raw, positions, pairs: Pairs):
 def cross_blocks(raw, positions, pairs: Pairs, bottom_rank, top_rank, nb, nt):
     """Cross-layer force-constant blocks Φ(i in bottom, j in top), shape (nb, nt, 3, 3), summed over periodic images
     exactly as a finite-displacement supercell FC does. For r_ij = x_j + shift - x_i: d²E/dx_i dx_j = -∂²V/∂d∂d.
-    bottom_rank/top_rank map a supercell atom index to its rank within its layer. Differentiable in raw (for fitting)."""
+    bottom_rank/top_rank map a supercell atom index to its rank within its layer. Differentiable in raw (for fitting).
+    Pair form only (global z normals): with local normals the cross blocks are not a sum of pair Hessians."""
+    assert pairs.nbr is None, "cross_blocks is the pair-only analytic path; use hessian() with local normals"
     d = positions[pairs.j] - positions[pairs.i] + pairs.shift
     hv = jax.vmap(jax.hessian(lambda dd, t: pair_energy(raw, dd[None, :], t[None])[0]), in_axes=(0, 0))(
         d, pairs.ptype)
@@ -227,10 +338,10 @@ def cross_blocks(raw, positions, pairs: Pairs, bottom_rank, top_rank, nb, nt):
 
 
 @_x64
-def rigid_stiffness(raw, numbers, positions, cell, top=None):
+def rigid_stiffness(raw, numbers, positions, cell, top=None, normals="z"):
     """d²E/ds² for a rigid in-plane/out-of-plane shift s of the top layer (eV/Å² per cell), 3x3 — direct, no Hessian."""
     top = top_layer(positions, cell) if top is None else top
-    pairs = build_pairs(numbers, positions, cell, top, typing=typing_of(raw))
+    pairs = build_pairs(numbers, positions, cell, top, typing=typing_of(raw), normals=normals)
     x0 = jnp.asarray(positions)
     m = jnp.asarray(top, dtype=jnp.float64)[:, None]
     f = lambda s: energy(raw, x0 + m * s[None, :], pairs)
@@ -240,13 +351,16 @@ def rigid_stiffness(raw, numbers, positions, cell, top=None):
 class InterlayerCalculator:
     """Minimal ASE-style calculator: energy, forces, and get_hessian (same interface the stiffness script uses)."""
 
-    def __init__(self, raw):
+    def __init__(self, raw, normals="z"):
         self.raw = np.asarray(raw, dtype=np.float64)  # converted to jax arrays inside the x64 scope
         self.typing = typing_of(self.raw)
+        assert normals in NORMAL_MODES, normals
+        self.normals = normals
 
     def _pairs(self, atoms):
         top = top_layer(atoms.positions, atoms.cell[:])
-        return build_pairs(atoms.numbers, atoms.positions, atoms.cell[:], top, typing=self.typing)
+        return build_pairs(atoms.numbers, atoms.positions, atoms.cell[:], top, typing=self.typing,
+                           normals=self.normals)
 
     @_x64
     def get_potential_energy(self, atoms):
@@ -255,8 +369,22 @@ class InterlayerCalculator:
     @_x64
     def get_forces(self, atoms):
         p = self._pairs(atoms)
-        return np.asarray(forces_fn(self.raw, jnp.asarray(atoms.positions), p.i, p.j, p.shift, p.ptype))
+        return np.asarray(forces_fn(self.raw, jnp.asarray(atoms.positions), p.i, p.j, p.shift, p.ptype, p.nbr,
+                                    p.nbr_shift, p.nsign, p.nkind))
 
     @_x64
     def get_hessian(self, atoms):
         return hessian(self.raw, atoms.positions, self._pairs(atoms))
+
+
+def load_fit(fit_dir):
+    """(raw, normals) of a saved fit; normals from fit.json args (default "z" for fits made before 2026-12-05)."""
+    import json
+    from pathlib import Path
+    fit_dir = Path(fit_dir)
+    raw = np.load(fit_dir / "raw.npy")
+    normals = "z"
+    fj = fit_dir / "fit.json"
+    if fj.exists():
+        normals = json.load(open(fj))["args"].get("normals", "z")
+    return raw, normals
