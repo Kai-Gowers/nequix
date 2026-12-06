@@ -87,7 +87,7 @@ def main():
     import fit as F
     fcs = pickle.load(open(HERE / "cache" / "fc.pkl", "rb"))
     with enable_x64():
-        fm = F.fc_metrics(jax.numpy.asarray(raw), F.pack_fc(fcs))["fc_rel_err_per"]
+        fm = F.fc_metrics(jax.numpy.asarray(raw), F.pack_fc(fcs, P.typing_of(raw)))["fc_rel_err_per"]
     for grp in ("train", "val", "holdout"):
         e = [fm[m] for m in fcs if fcs[m]["split"] == grp]
         print(f"  cross-layer FC rel. error {grp:8s} n={len(e):2d}  mean {np.mean(e):.3f}  max {np.max(e):.3f}")

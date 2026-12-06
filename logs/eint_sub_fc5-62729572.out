@@ -1,0 +1,64 @@
+packed train 2937 cfgs / 552257 pairs, val 801 / 158958 (26s)
+     0 loss    831.675 | train E 6.06 meV Fnet 16.20 F 29.31 | val E 5.96 Fnet 16.83 F 27.38 (rel 0.21/0.22) | FC rel err train 0.494 val 0.496
+   500 loss    714.499 | train E 5.98 meV Fnet 15.66 F 27.33 | val E 5.54 Fnet 15.52 F 25.29 (rel 0.20/0.20) | FC rel err train 0.432 val 0.430
+  1000 loss    684.357 | train E 5.95 meV Fnet 15.53 F 27.25 | val E 5.64 Fnet 15.50 F 25.19 (rel 0.20/0.20) | FC rel err train 0.410 val 0.405
+  1500 loss    673.954 | train E 5.90 meV Fnet 15.39 F 27.25 | val E 5.72 Fnet 15.46 F 25.17 (rel 0.20/0.20) | FC rel err train 0.403 val 0.398
+  2000 loss    668.327 | train E 5.79 meV Fnet 15.18 F 27.26 | val E 5.68 Fnet 15.29 F 25.18 (rel 0.20/0.20) | FC rel err train 0.400 val 0.395
+  2500 loss    664.688 | train E 5.78 meV Fnet 15.13 F 27.23 | val E 5.68 Fnet 15.30 F 25.15 (rel 0.20/0.20) | FC rel err train 0.398 val 0.394
+  3000 loss    662.230 | train E 5.75 meV Fnet 15.06 F 27.21 | val E 5.68 Fnet 15.27 F 25.13 (rel 0.20/0.20) | FC rel err train 0.397 val 0.393
+  3500 loss    660.588 | train E 5.73 meV Fnet 15.02 F 27.20 | val E 5.67 Fnet 15.25 F 25.13 (rel 0.20/0.20) | FC rel err train 0.396 val 0.392
+  4000 loss    659.528 | train E 5.71 meV Fnet 14.99 F 27.20 | val E 5.67 Fnet 15.24 F 25.12 (rel 0.20/0.20) | FC rel err train 0.395 val 0.392
+  4500 loss    658.867 | train E 5.71 meV Fnet 14.96 F 27.19 | val E 5.67 Fnet 15.23 F 25.12 (rel 0.20/0.20) | FC rel err train 0.395 val 0.392
+  5000 loss    658.493 | train E 5.70 meV Fnet 14.95 F 27.19 | val E 5.67 Fnet 15.23 F 25.12 (rel 0.20/0.20) | FC rel err train 0.394 val 0.392
+  5500 loss    658.318 | train E 5.70 meV Fnet 14.95 F 27.19 | val E 5.67 Fnet 15.23 F 25.12 (rel 0.20/0.20) | FC rel err train 0.394 val 0.392
+  6000 loss    658.255 | train E 5.70 meV Fnet 14.94 F 27.19 | val E 5.67 Fnet 15.23 F 25.12 (rel 0.20/0.20) | FC rel err train 0.394 val 0.392
+wrote explicit_interlayer/fits/v4_sub_fc5
+bilayer            split          kx fit  kx DFT   err% |  kz fit  kz DFT   err% | xy-anis
+MoS2_MoSe2_2H      train           21.89   22.56   -3.0 |   69.97   77.29   -9.5 | 2.7e-14
+MoS2_MoSe2_3R      train           24.28   24.30   -0.1 |   73.23   66.62   +9.9 | 2.2e-14
+MoS2_MoTe2_2H      train           24.35   26.13   -6.8 |   69.89   78.71  -11.2 | 2.8e-14
+MoS2_MoTe2_3R      train           28.44   29.15   -2.4 |   75.16   69.82   +7.7 | 2.1e-14
+MoS2_WS2_2H        train           20.91   19.90   +5.1 |   67.35   74.52   -9.6 | 4.1e-14
+MoS2_WS2_3R        train           21.58   21.60   -0.1 |   74.33   73.77   +0.8 | 3.7e-14
+MoS2_WSe2_2H       train           21.47   23.07   -7.0 |   70.47   74.45   -5.3 | 5.3e-14
+MoS2_WSe2_3R       val             24.77   26.18   -5.4 |   77.19   69.27  +11.4 | 1.2e-14
+MoS2_WTe2_2H       train           26.50   27.01   -1.9 |   73.12   79.69   -8.2 | 2.7e-14
+MoS2_WTe2_3R       train           29.68   29.28   +1.4 |   76.40   66.66  +14.6 | 2.8e-14
+MoS2_bilayer_2H    val             22.11   20.00  +10.6 |   63.76   74.80  -14.8 | 2.7e-14
+MoS2_bilayer_3R    train           22.94   21.79   +5.2 |   70.88   67.66   +4.8 | 3.6e-14
+MoSe2_MoTe2_2H     train           24.36   25.26   -3.6 |   68.48   64.00   +7.0 | 3.0e-14
+MoSe2_MoTe2_3R     train           24.13   28.84  -16.3 |   69.82   57.67  +21.1 | 2.4e-14
+MoSe2_WS2_2H       train           22.05   23.33   -5.5 |   71.65   79.03   -9.3 | 3.2e-14
+MoSe2_WS2_3R       train           20.14   21.29   -5.4 |   72.52   69.23   +4.8 | 2.2e-14
+MoSe2_WSe2_2H      novel_pairing   22.16   23.10   -4.1 |   69.23   74.48   -7.1 | 3.0e-14
+MoSe2_WSe2_3R      novel_pairing   20.91   22.14   -5.5 |   67.98   64.08   +6.1 | 3.0e-14
+MoSe2_WTe2_2H      val             25.08   30.33  -17.3 |   68.65   63.00   +9.0 | 2.0e-14
+MoSe2_WTe2_3R      train           25.01   30.00  -16.6 |   71.60   58.49  +22.4 | 2.4e-14
+MoSe2_bilayer_2H   train           20.67   23.00  -10.1 |   64.45   72.45  -11.0 | 4.5e-14
+MoSe2_bilayer_3R   train           20.43   21.49   -4.9 |   66.57   63.01   +5.6 | 3.8e-14
+MoTe2_WS2_2H       novel_pairing   22.70   24.86   -8.7 |   69.10   68.72   +0.5 | 2.5e-14
+MoTe2_WS2_3R       novel_pairing   18.04   15.64  +15.3 |   61.75   65.12   -5.2 | 2.2e-14
+MoTe2_WSe2_2H      train           23.91   27.53  -13.1 |   68.37   59.36  +15.2 | 2.3e-14
+MoTe2_WSe2_3R      train           19.84   22.59  -12.2 |   63.53   54.70  +16.1 | 1.4e-14
+MoTe2_WTe2_2H      train           28.11   31.83  -11.7 |   68.13   60.20  +13.2 | 5.9e-15
+MoTe2_WTe2_3R      train           23.79   28.09  -15.3 |   65.86   54.57  +20.7 | 2.0e-14
+MoTe2_bilayer_2H   train           27.61   30.97  -10.8 |   67.08   61.31   +9.4 | 1.8e-14
+MoTe2_bilayer_3R   train           23.03   25.29   -8.9 |   63.82   58.68   +8.8 | 1.5e-14
+WS2_WSe2_2H        novel_pairing   22.52   23.87   -5.7 |   71.54   77.47   -7.7 | 3.2e-14
+WS2_WSe2_3R        novel_pairing   23.45   26.03   -9.9 |   78.64   71.55   +9.9 | 3.9e-14
+WS2_WTe2_2H        train           25.27   25.42   -0.6 |   71.89   74.28   -3.2 | 2.4e-14
+WS2_WTe2_3R        train           26.71   28.63   -6.7 |   78.81   67.77  +16.3 | 1.8e-14
+WS2_bilayer_2H     train           21.59   20.61   +4.7 |   71.21   76.12   -6.4 | 3.1e-14
+WS2_bilayer_3R     train           20.49   19.82   +3.4 |   72.72   66.51   +9.3 | 2.3e-14
+WSe2_WTe2_2H       train           26.34   30.40  -13.4 |   72.89   66.10  +10.3 | 2.9e-14
+WSe2_WTe2_3R       train           22.53   27.72  -18.7 |   71.78   56.92  +26.1 | 2.1e-14
+WSe2_bilayer_2H    train           22.07   21.93   +0.6 |   66.75   70.89   -5.8 | 6.4e-14
+WSe2_bilayer_3R    train           19.95   20.26   -1.6 |   68.88   66.41   +3.7 | 2.8e-14
+WTe2_bilayer_2H    train           28.30   31.37   -9.8 |   67.93   58.80  +15.5 | 2.8e-14
+WTe2_bilayer_3R    train           22.10   26.91  -17.9 |   64.92   53.73  +20.8 | 1.7e-14
+  train         n=33  shear |err| mean   7.4% (bias  -6.2%)   breathing |err| mean  11.0% (bias  +6.2%)
+  val           n= 3  shear |err| mean  11.1% (bias  -4.0%)   breathing |err| mean  11.7% (bias  +1.9%)
+  novel_pairing n= 6  shear |err| mean   8.2% (bias  -3.1%)   breathing |err| mean   6.1% (bias  -0.6%)
+  cross-layer FC rel. error train    n=33  mean 0.394  max 0.454
+  cross-layer FC rel. error val      n= 3  mean 0.406  max 0.440
+  cross-layer FC rel. error holdout  n= 6  mean 0.385  max 0.403

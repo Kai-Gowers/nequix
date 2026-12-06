@@ -56,7 +56,7 @@ def pair_cross(raw, v):
     rank = np.zeros(len(top), int)
     rank[~top] = np.arange((~top).sum())
     rank[top] = np.arange(top.sum())
-    pairs = P.build_pairs(v["numbers"], v["positions"], v["cell"], top)
+    pairs = P.build_pairs(v["numbers"], v["positions"], v["cell"], top, typing=P.typing_of(raw))
     with enable_x64():
         return np.asarray(P.cross_blocks(jnp.asarray(raw, jnp.float64), jnp.asarray(v["positions"]), pairs,
                                          jnp.asarray(rank), jnp.asarray(rank), int((~top).sum()), int(top.sum())))

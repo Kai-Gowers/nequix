@@ -30,7 +30,7 @@ import potential as P  # noqa: E402
 jax.config.update("jax_enable_x64", True)  # this process never loads Nequix; fit/test in float64
 
 
-def pack(fams: dict):
+def pack(fams: dict, typing="element"):
     """Concatenate all configs of the given families into flat arrays (one global atom index space)."""
     X, atom_cfg, atom_grp, top, pi, pj, psh, pt, pcfg = [], [], [], [], [], [], [], [], []
     E, Fnet, F, cfg_fam, names = [], [], [], [], []
@@ -38,7 +38,7 @@ def pack(fams: dict):
     for f, (name, rows) in enumerate(sorted(fams.items())):
         n = len(rows[0]["numbers"])
         for r in rows:
-            p = P.build_pairs(r["numbers"], r["positions"], r["cell"], r["top"])
+            p = P.build_pairs(r["numbers"], r["positions"], r["cell"], r["top"], typing=typing)
             X.append(r["positions"]); atom_cfg.append(np.full(n, c)); atom_grp.append(g0 + np.arange(n))
             top.append(r["top"]); F.append(r["forces"])
             pi.append(p.i + a0); pj.append(p.j + a0); psh.append(p.shift); pt.append(p.ptype)
@@ -85,10 +85,12 @@ def residuals(raw, d):
 def metrics(raw, d):
     rE, rN, rF = residuals(raw, d)
     rms = lambda x: float(jnp.sqrt(jnp.mean(x**2)))
-    return {"E_rmse_meV_cell": rms(rE), "Fnet_rmse_meV_A": rms(rN), "F_rmse_meV_A": rms(rF)}
+    Fc = 1e3 * centred(d["F"], d["atom_grp"], d["n_grp"])  # registry-dependent part of the DFT per-atom forces
+    return {"E_rmse_meV_cell": rms(rE), "Fnet_rmse_meV_A": rms(rN), "F_rmse_meV_A": rms(rF),
+            "F_rel_err": rms(rF) / rms(Fc)}
 
 
-def pack_fc(fcs: dict):
+def pack_fc(fcs: dict, typing="element"):
     """Flat arrays for the cross-block loss. Geometry is fixed, so pair vectors are constants; only raw varies."""
     D, PT, FLAT, L, owner, rms_of = [], [], [], [], [], {}
     off = 0
@@ -98,7 +100,7 @@ def pack_fc(fcs: dict):
         rank[~top] = np.arange((~top).sum())
         rank[top] = np.arange(top.sum())
         nb, nt = int((~top).sum()), int(top.sum())
-        p = P.build_pairs(v["numbers"], v["positions"], v["cell"], top)
+        p = P.build_pairs(v["numbers"], v["positions"], v["cell"], top, typing=typing)
         D.append(v["positions"][p.j] - v["positions"][p.i] + p.shift)
         PT.append(p.ptype)
         FLAT.append(off + rank[p.i] * nt + rank[p.j])
@@ -136,6 +138,11 @@ def main():
     ap.add_argument("--l2", type=float, default=1e-3)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--w-fc", type=float, default=0.0, help="weight of the cross-layer force-constant loss")
+    ap.add_argument("--typing", choices=["element", "sublayer"], default="element",
+                    help="pair typing (2026-12-05): sublayer = chalcogens split into inner/outer (36 pair types)")
+    ap.add_argument("--init-from", type=Path, default=None,
+                    help="warm start (and L2 anchor) from an earlier fit's raw.npy; element fits are lifted to "
+                         "sublayer typing exactly")
     ap.add_argument("--e-scale", type=float, default=0.0,
                     help="if > 0: per-config weight 1/(1 + dE/e_scale) on energy and forces, dE = DFT energy above the "
                          "family minimum (eV); emphasises the near-equilibrium landscape phonons live in")
@@ -147,17 +154,24 @@ def main():
     va = {m: v for m, v in fam.items() if v[0]["split"] != "train"}
     assert len(tr) == 33 and len(va) == 9, (len(tr), len(va))
     t0 = time.time()
-    dtr, dva = pack(tr), pack(va)
+    dtr, dva = pack(tr, a.typing), pack(va, a.typing)
     print(f"packed train {dtr['n_cfg']} cfgs / {len(dtr['i'])} pairs, val {dva['n_cfg']} / {len(dva['i'])} "
           f"({time.time() - t0:.0f}s)", flush=True)
     seen = set(np.unique(np.asarray(dtr["pt"])).tolist())
     unseen_val = set(np.unique(np.asarray(dva["pt"])).tolist()) - seen
     assert not unseen_val, f"val pair types never seen in training: {unseen_val}"
 
-    raw0 = P.init_raw(a.seed)
+    if a.init_from is not None:
+        r0 = np.load(a.init_from / "raw.npy")
+        if P.typing_of(r0) == "element" and a.typing == "sublayer":
+            r0 = P.element_to_sublayer(r0)
+        assert P.typing_of(r0) == a.typing, (P.typing_of(r0), a.typing)
+        raw0 = jnp.asarray(r0)
+    else:
+        raw0 = P.init_raw(a.seed, a.typing)
     fcs = pickle.load(open(HERE / "cache" / "fc.pkl", "rb"))
-    ftr = pack_fc({m: v for m, v in fcs.items() if v["split"] == "train"})
-    fva = pack_fc({m: v for m, v in fcs.items() if v["split"] != "train"})
+    ftr = pack_fc({m: v for m, v in fcs.items() if v["split"] == "train"}, a.typing)
+    fva = pack_fc({m: v for m, v in fcs.items() if v["split"] != "train"}, a.typing)
     assert ftr["n_mat"] == 33 and fva["n_mat"] == 9
 
     arrays = {k: v for k, v in dtr.items() if isinstance(v, jax.Array)}
@@ -200,7 +214,7 @@ def main():
             hist.append({"step": k, "loss": float(l), "train": mt, "val": mv})
             print(f"{k:6d} loss {float(l):10.3f} | train E {mt['E_rmse_meV_cell']:.2f} meV Fnet "
                   f"{mt['Fnet_rmse_meV_A']:.2f} F {mt['F_rmse_meV_A']:.2f} | val E {mv['E_rmse_meV_cell']:.2f} "
-                  f"Fnet {mv['Fnet_rmse_meV_A']:.2f} F {mv['F_rmse_meV_A']:.2f} | FC rel err train {ft['fc_rel_err_mean']:.3f} "
+                  f"Fnet {mv['Fnet_rmse_meV_A']:.2f} F {mv['F_rmse_meV_A']:.2f} (rel {mt['F_rel_err']:.2f}/{mv['F_rel_err']:.2f}) | FC rel err train {ft['fc_rel_err_mean']:.3f} "
                   f"val {fv['fc_rel_err_mean']:.3f}", flush=True)
     np.save(a.out / "raw.npy", np.asarray(raw))
     params = {k: np.asarray(v).round(5).tolist() for k, v in P.constrain(raw).items()}
@@ -208,7 +222,7 @@ def main():
     per = {}
     for split, fams in (("train", tr), ("val", va)):
         for m, rows in fams.items():
-            per[m] = {"split": rows[0]["split"], **metrics(raw, pack({m: rows}))}
+            per[m] = {"split": rows[0]["split"], **metrics(raw, pack({m: rows}, a.typing))}
     fc_final = {"train": fc_metrics(raw, ftr), "val": fc_metrics(raw, fva)}
     json.dump({"args": {k: str(v) for k, v in vars(a).items()}, "history": hist, "params": params, "fc": fc_final,
                "per_family": per, "pair_types_seen": sorted(seen)}, open(a.out / "fit.json", "w"), indent=1)

@@ -26,9 +26,9 @@ SCAN_HET = WF / "bilayer_examples_registry_scan6" / "MoS2_WTe2_3R" / "u0.167_v0.
 TWIST_M1 = WF / "FINAL_RESULTS_TWISTED" / "MoS2_twist_m1_near0" / "POSCAR"
 
 
-@pytest.fixture(scope="module")
-def raw():
-    r = np.array(P.init_raw(seed=1))
+@pytest.fixture(scope="module", params=["element", "sublayer"])
+def raw(request):
+    r = np.array(P.init_raw(seed=1, typing=request.param))
     rng = np.random.default_rng(7)
     r += 0.3 * rng.standard_normal(r.shape)  # non-default, pair-dependent parameters
     r[:, 4] += 1.5  # make the attraction clearly non-negligible
@@ -124,7 +124,7 @@ def test_cutoff_and_separation(raw):
 def test_taper_smooth_at_cutoff(raw):
     """Pair energy and its first two r-derivatives vanish continuously at RC, for every pair type and direction."""
     import jax
-    for t in range(P.N_PAIR):
+    for t in range(raw.shape[0]):
         for direction in (np.array([0.0, 0.0, 1.0]), np.array([0.6, 0.0, 0.8])):
             f = lambda r: P.pair_energy(raw, (r * direction)[None, :], jnp.array([t]))[0]
             d1, d2 = jax.grad(f), jax.grad(jax.grad(f))
@@ -194,7 +194,7 @@ def test_cross_blocks_match_full_hessian(raw):
     sc = make_supercell(a, np.diag([3, 3, 1]))
     top = P.top_layer(sc.positions, sc.cell[:])
     H = P.InterlayerCalculator(raw).get_hessian(sc)
-    pairs = P.build_pairs(sc.numbers, sc.positions, sc.cell[:], top)
+    pairs = P.build_pairs(sc.numbers, sc.positions, sc.cell[:], top, typing=P.typing_of(raw))
     rank = np.zeros(len(sc), int)
     rank[~top] = np.arange((~top).sum())
     rank[top] = np.arange(top.sum())
@@ -205,3 +205,48 @@ def test_cross_blocks_match_full_hessian(raw):
     ref = H[np.ix_(np.where(~top)[0], np.where(top)[0])]
     assert np.abs(ref).max() > 1e-3  # non-trivial
     assert np.allclose(cb, ref, atol=1e-10), np.abs(cb - ref).max()
+
+
+# ---------------------------------------------------------------- sublayer typing (2026-12-05)
+@pytest.mark.parametrize("path", [SCAN_2H, SCAN_HET, TWIST_M1])
+def test_sublayer_roles(path):
+    """Each layer: every chalcogen is inner or outer, half each; inner ones are the ones facing the gap."""
+    a = read(path)
+    top = P.top_layer(a.positions, a.cell[:])
+    t = P.atom_types(a.numbers, a.positions, a.cell[:], top, "sublayer")
+    roles = np.array([P.SUB_TYPES[k][1] for k in t])
+    z = a.positions[:, 2]
+    for layer_top in (False, True):
+        m = top == layer_top
+        ch = m & np.isin(a.numbers, P.CHALC)
+        assert (roles[m & np.isin(a.numbers, P.METALS)] == "M").all()
+        assert (roles[ch] == "in").sum() == (roles[ch] == "out").sum() == ch.sum() // 2
+        zin, zout = z[ch & (roles == "in")], z[ch & (roles == "out")]
+        assert (zin.min() > zout.max()) if not layer_top else (zin.max() < zout.min())
+
+
+@pytest.mark.parametrize("path", [SCAN_HET, TWIST_M1])
+def test_sublayer_lift_is_exact(path):
+    """element_to_sublayer reproduces the element potential exactly (energy, forces, rigid stiffness)."""
+    r = np.array(P.init_raw(seed=3)) + 0.2 * np.random.default_rng(1).standard_normal((P.N_PAIR, 8))
+    rs = P.element_to_sublayer(r)
+    assert P.typing_of(rs) == "sublayer"
+    a = read(path)
+    ce, cs = P.InterlayerCalculator(r), P.InterlayerCalculator(rs)
+    assert abs(ce.get_potential_energy(a) - cs.get_potential_energy(a)) < 1e-12
+    assert np.allclose(ce.get_forces(a), cs.get_forces(a), atol=1e-12)
+    assert np.allclose(P.rigid_stiffness(r, a.numbers, a.positions, a.cell[:]),
+                       P.rigid_stiffness(rs, a.numbers, a.positions, a.cell[:]), atol=1e-12)
+
+
+def test_sublayer_outer_parameters_matter():
+    """Changing only an outer-chalcogen pair type changes the energy (outer atoms really get their own terms)."""
+    a = read(SCAN_2H)
+    rs = P.element_to_sublayer(np.array(P.init_raw(seed=2)))
+    S = 16
+    k = P.SUB_PAIR_INDEX[P.SUB_INDEX[(S, "out")], P.SUB_INDEX[(S, "in")]]
+    rs2 = rs.copy()
+    rs2[k, 2] += 1.0  # transverse strength C of S_out-S_in
+    e1 = P.InterlayerCalculator(rs).get_potential_energy(a)
+    e2 = P.InterlayerCalculator(rs2).get_potential_energy(a)
+    assert abs(e2 - e1) > 1e-8

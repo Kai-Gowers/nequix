@@ -13,6 +13,14 @@ Target: the bare-PBE interlayer energy (D3 stays analytic and separate, as in ex
   * Tap: ILP's 7th-order taper, smooth to 3rd derivative at RC.
 Parameters per unordered element pair (Mo, W, S, Se, Te -> 15 pairs), stored as unconstrained raw values.
 
+Atom typing (2026-12-05): "element" (15 pair types, the 2026-12-03 fits) or "sublayer" (36 pair types): each chalcogen
+is typed by element AND by whether it faces the gap (inner) or the vacuum (outer); metals by element. Roles are a
+purely local, per-layer geometric fact, so the potential stays a pair sum that knows nothing about stacking or twist
+angle (transfers to rotated interfaces exactly like the element form). Purpose: let the outer chalcogen and the metal
+carry their own interlayer coupling (the element form puts ~0 on the outer chalcogen where DFT cross-layer FCs have
+±17 meV/Å², and overloads metal / inner chalcogen) -> per-atom force pattern -> in-layer softening of the twisted
+Γ shear. The typing is inferred from raw.shape[0] (15 or 36), so saved raw.npy files are self-describing.
+
 Limitation (by design, for the go/no-go check): normals are the global z axis, so rho does not follow layer bending.
 That is exact for the rigid-slide stiffness and for flat layers; local normals are needed before using this for
 flexural phonons.
@@ -49,6 +57,27 @@ for _a in range(N_EL):
         PAIR_INDEX[_a, _b] = PAIR_INDEX[_b, _a] = _k
         _k += 1
 N_PAIR = _k
+# sublayer typing: metals by element; chalcogens by (element, inner/outer)
+METALS = (42, 74)
+CHALC = (16, 34, 52)
+SUB_TYPES = [(z, "M") for z in METALS] + [(z, r) for z in CHALC for r in ("in", "out")]
+SUB_INDEX = {t: i for i, t in enumerate(SUB_TYPES)}
+N_SUB = len(SUB_TYPES)
+SUB_PAIR_INDEX = np.full((N_SUB, N_SUB), -1, int)
+_k = 0
+for _a in range(N_SUB):
+    for _b in range(_a, N_SUB):
+        SUB_PAIR_INDEX[_a, _b] = SUB_PAIR_INDEX[_b, _a] = _k
+        _k += 1
+N_SUB_PAIR = _k
+N_PAIRS = {"element": N_PAIR, "sublayer": N_SUB_PAIR}
+
+
+def typing_of(raw):
+    n = int(np.shape(raw)[0])
+    return {N_PAIR: "element", N_SUB_PAIR: "sublayer"}[n]
+
+
 PARAM_NAMES = ("lam", "eps", "C", "gam", "D", "mu_minus_lam", "C2", "C4")
 R0 = 3.5  # Å, reference distance (conditioning only)
 RC = 10.0  # Å, taper cutoff
@@ -67,12 +96,24 @@ def constrain(raw):
             "C2": 0.05 * raw[:, 6], "C4": 0.05 * raw[:, 7]}
 
 
-def init_raw(seed=0):
+def init_raw(seed=0, typing="element"):
     """Generic starting point: lam 0.35 Å, eps 0.02 eV, C 0.05 eV, gam 1.5 Å, D 0.005 eV, mu 0.9 Å."""
     inv = lambda y: np.log(np.expm1(y))  # softplus^-1
     row = [inv(0.30), inv(0.02), inv(0.05), inv(1.2), inv(0.005), inv(0.5), 0.0, 0.0]
     rng = np.random.default_rng(seed)
-    return jnp.asarray(np.tile(row, (N_PAIR, 1)) + 0.01 * rng.standard_normal((N_PAIR, len(row))))
+    n = N_PAIRS[typing]
+    return jnp.asarray(np.tile(row, (n, 1)) + 0.01 * rng.standard_normal((n, len(row))))
+
+
+def element_to_sublayer(raw_el):
+    """Lift an element-typed raw (15, 8) to sublayer typing (36, 8): every sublayer pair starts from its element
+    pair's parameters, so the lifted potential is IDENTICAL to the element one (warm start)."""
+    raw_el = np.asarray(raw_el)
+    out = np.zeros((N_SUB_PAIR, raw_el.shape[1]))
+    for a, (za, _) in enumerate(SUB_TYPES):
+        for b, (zb, _) in enumerate(SUB_TYPES):
+            out[SUB_PAIR_INDEX[a, b]] = raw_el[PAIR_INDEX[EL_INDEX[za], EL_INDEX[zb]]]
+    return out
 
 
 def pair_energy(raw, dvec, ptype):
@@ -86,24 +127,52 @@ def pair_energy(raw, dvec, ptype):
     return jnp.where(r < RC, tap(r) * (rep - att), 0.0)
 
 
-def layer_mask(positions, cell):
-    """True = top layer. Split at the largest gap in fractional z (robust to the vacuum wrapping)."""
+def _contiguous_z(positions, cell):
+    """Fractional z rotated so the slab is contiguous starting at 0 (robust to wrapping through the vacuum)."""
     z = np.linalg.solve(cell.T, positions.T).T[:, 2] % 1.0
     order = np.argsort(z)
     zs = z[order]
     gaps = np.diff(np.concatenate([zs, [zs[0] + 1.0]]))
     vac = int(np.argmax(gaps))  # vacuum gap is the largest; the interlayer gap is the second largest
-    zr = (z - zs[(vac + 1) % len(zs)]) % 1.0  # rotate so the bilayer is contiguous starting at 0
+    return (z - zs[(vac + 1) % len(zs)]) % 1.0
+
+
+def layer_mask(positions, cell):
+    """True = top layer. Split at the largest gap in fractional z (robust to the vacuum wrapping)."""
+    zr = _contiguous_z(positions, cell)
     o = np.argsort(zr)
     d = np.diff(zr[o])
     k = int(np.argmax(d))  # interlayer gap
-    top = np.zeros(len(z), bool)
+    top = np.zeros(len(zr), bool)
     top[o[k + 1:]] = True
     return top
 
 
 def top_layer(positions, cell):
     return layer_mask(np.asarray(positions), np.asarray(cell))
+
+
+def atom_types(numbers, positions, cell, top, typing="element"):
+    """Per-atom type index for the given typing. sublayer: a chalcogen is 'in' if it lies on the gap side of its
+    layer's mean metal height (top layer: below; bottom layer: above), else 'out'."""
+    numbers = np.asarray(numbers)
+    if typing == "element":
+        return np.array([EL_INDEX[z] for z in numbers])
+    zc = _contiguous_z(np.asarray(positions), np.asarray(cell)) * float(np.linalg.norm(np.asarray(cell)[2]))
+    out = np.empty(len(numbers), int)
+    for layer_top in (False, True):
+        m = (top == layer_top)
+        metal = m & np.isin(numbers, METALS)
+        assert metal.any(), "sublayer typing needs a metal in each layer"
+        zm = zc[metal].mean()
+        for i in np.where(m)[0]:
+            z = int(numbers[i])
+            if z in METALS:
+                out[i] = SUB_INDEX[(z, "M")]
+            else:
+                inner = zc[i] < zm if layer_top else zc[i] > zm
+                out[i] = SUB_INDEX[(z, "in" if inner else "out")]
+    return out
 
 
 @dataclass
@@ -114,7 +183,7 @@ class Pairs:
     ptype: np.ndarray   # (P,)
 
 
-def build_pairs(numbers, positions, cell, top, cutoff=RC + 0.5):
+def build_pairs(numbers, positions, cell, top, cutoff=RC + 0.5, typing="element"):
     """All bottom->top pairs within `cutoff` (each interlayer pair once). Skin of 0.5 Å so small displacements
     (rigid slides <= ~0.5 Å, Hessians) stay inside the list; the taper makes the energy exactly zero beyond RC."""
     from ase import Atoms
@@ -122,8 +191,9 @@ def build_pairs(numbers, positions, cell, top, cutoff=RC + 0.5):
     i, j, S = neighbor_list("ijS", a, cutoff)
     keep = (~top[i]) & top[j]
     i, j, S = i[keep], j[keep], S[keep]
-    el = np.array([EL_INDEX[z] for z in numbers])
-    return Pairs(i=i, j=j, shift=S @ np.asarray(cell), ptype=PAIR_INDEX[el[i], el[j]])
+    t = atom_types(numbers, positions, cell, top, typing)
+    table = PAIR_INDEX if typing == "element" else SUB_PAIR_INDEX
+    return Pairs(i=i, j=j, shift=S @ np.asarray(cell), ptype=table[t[i], t[j]])
 
 
 def energy(raw, positions, pairs: Pairs):
@@ -160,7 +230,7 @@ def cross_blocks(raw, positions, pairs: Pairs, bottom_rank, top_rank, nb, nt):
 def rigid_stiffness(raw, numbers, positions, cell, top=None):
     """d²E/ds² for a rigid in-plane/out-of-plane shift s of the top layer (eV/Å² per cell), 3x3 — direct, no Hessian."""
     top = top_layer(positions, cell) if top is None else top
-    pairs = build_pairs(numbers, positions, cell, top)
+    pairs = build_pairs(numbers, positions, cell, top, typing=typing_of(raw))
     x0 = jnp.asarray(positions)
     m = jnp.asarray(top, dtype=jnp.float64)[:, None]
     f = lambda s: energy(raw, x0 + m * s[None, :], pairs)
@@ -172,10 +242,11 @@ class InterlayerCalculator:
 
     def __init__(self, raw):
         self.raw = np.asarray(raw, dtype=np.float64)  # converted to jax arrays inside the x64 scope
+        self.typing = typing_of(self.raw)
 
     def _pairs(self, atoms):
         top = top_layer(atoms.positions, atoms.cell[:])
-        return build_pairs(atoms.numbers, atoms.positions, atoms.cell[:], top)
+        return build_pairs(atoms.numbers, atoms.positions, atoms.cell[:], top, typing=self.typing)
 
     @_x64
     def get_potential_energy(self, atoms):
