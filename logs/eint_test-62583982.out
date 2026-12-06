@@ -1,0 +1,33 @@
+=== explicit_interlayer/learned_fits/l3_fc3_twm1/best.eqx
+
+== TEST: twisted rigid stiffness (meV/Å⁴) ==
+  MoS2_twist_m1_near0        shear   0.534 vs   0.587 (  -9.1%) | breathing  63.00 vs  63.27 ( -0.4%)
+  MoS2_WS2_twist_m1_near0    shear   0.354 vs   0.644 ( -45.0%) | breathing  64.58 vs  64.14 ( +0.7%)
+  MoS2_twist_m2_near0        shear   1.176 vs   1.186 (  -0.9%) | breathing  62.99 vs  62.66 ( +0.5%)
+  MoS2_WS2_twist_m2_near0    shear   1.096 vs   1.118 (  -2.0%) | breathing  64.18 vs  63.92 ( +0.4%)
+  MoS2_twist_m3_near0        shear   2.557 vs   2.429 (  +5.2%) | breathing  64.41 vs  63.01 ( +2.2%)
+
+== TEST: twisted m1 cross-FC relative error (bare PBE) ==
+  MoS2_twist_m1_near0        FC rel 0.281 (pair 0.389)
+  MoS2_WS2_twist_m1_near0    FC rel 0.326 (pair 0.413)
+
+== TEST: m1 rigid slide ==
+  a+0.050            ΔE     0.04 vs     0.03 meV | F∥   -1.61 vs   -1.83 meV/Å
+  a+0.100            ΔE     0.16 vs     0.16 meV | F∥   -3.21 vs   -3.62 meV/Å
+  a+0.200            ΔE     0.64 vs     0.71 meV | F∥   -6.37 vs   -7.06 meV/Å
+  a+0.300            ΔE     1.43 vs     1.57 meV | F∥   -9.46 vs  -10.12 meV/Å
+  a+0.450            ΔE     3.19 vs     3.39 meV | F∥  -13.89 vs  -13.80 meV/Å
+  a+0.591            ΔE     5.40 vs     5.47 meV | F∥  -17.35 vs  -16.08 meV/Å
+  a-0.100            ΔE     0.16 vs     0.16 meV | F∥   -3.21 vs   -3.62 meV/Å
+  ctrl_whole_a+0.100 ΔE    -0.00 vs    -0.00 meV | F∥    0.00 vs   -0.00 meV/Å
+  dz+0.10            ΔE  -113.99 vs  -113.87 meV | F∥    0.00 vs    0.00 meV/Å
+  dz-0.10            ΔE   152.13 vs   151.91 meV | F∥    0.00 vs    0.00 meV/Å
+  k+0.100            ΔE     0.16 vs     0.16 meV | F∥   -3.19 vs   -3.63 meV/Å
+  k+0.250            ΔE     0.99 vs     1.10 meV | F∥   -7.75 vs   -8.69 meV/Å
+  k+0.450            ΔE     3.10 vs     3.37 meV | F∥  -13.29 vs  -13.92 meV/Å
+  k+0.682            ΔE     6.82 vs     7.02 meV | F∥  -18.32 vs  -17.10 meV/Å
+  kp+0.100           ΔE     0.16 vs     0.17 meV | F∥   -3.23 vs   -3.61 meV/Å
+  kp+0.250           ΔE     1.01 vs     1.10 meV | F∥   -8.04 vs   -8.60 meV/Å
+  kp+0.450           ΔE     3.23 vs     3.37 meV | F∥  -13.99 vs  -13.70 meV/Å
+  kp+0.682           ΔE     7.03 vs     6.99 meV | F∥  -18.05 vs  -16.91 meV/Å
+  ref                ΔE     0.00 vs     0.00 meV | F∥    0.00 vs    0.00 meV/Å

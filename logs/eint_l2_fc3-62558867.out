@@ -1,0 +1,47 @@
+NVIDIA A100-SXM4-40GB, 40960 MiB
+data: 11+3 scan batches, 11+3 FC batches, 14 probes/bilayer (1s)
+pair-only RMS  train E 6.23  Fnet 16.39  F 28.54  FCr 21.36  FCn 14.81
+pair-only RMS  val   E 5.91  Fnet 16.42  F 26.48  FCr 17.83  FCn 13.03
+    0 loss 1.053 | val RMS rel. to pair-only: E 1.000  Fnet 1.000  F 1.000  FCr 1.000  FCn 1.000 | score 1.000 (205s)
+  250 loss 0.650 | val RMS rel. to pair-only: E 0.767  Fnet 0.754  F 0.998  FCr 0.830  FCn 0.965 | score 0.863 (248s)
+  500 loss 0.522 | val RMS rel. to pair-only: E 0.652  Fnet 0.633  F 0.746  FCr 0.723  FCn 0.891 | score 0.729 (292s)
+  750 loss 0.332 | val RMS rel. to pair-only: E 0.597  Fnet 0.611  F 0.718  FCr 0.680  FCn 0.850 | score 0.691 (334s)
+ 1000 loss 0.357 | val RMS rel. to pair-only: E 0.562  Fnet 0.573  F 0.685  FCr 0.642  FCn 0.781 | score 0.648 (376s)
+ 1250 loss 0.261 | val RMS rel. to pair-only: E 0.551  Fnet 0.577  F 0.662  FCr 0.635  FCn 0.735 | score 0.632 (418s)
+ 1500 loss 0.241 | val RMS rel. to pair-only: E 0.532  Fnet 0.546  F 0.639  FCr 0.614  FCn 0.685 | score 0.603 (460s)
+ 1750 loss 0.203 | val RMS rel. to pair-only: E 0.520  Fnet 0.541  F 0.623  FCr 0.631  FCn 0.651 | score 0.593 (502s)
+ 2000 loss 0.157 | val RMS rel. to pair-only: E 0.517  Fnet 0.542  F 0.608  FCr 0.656  FCn 0.636 | score 0.592 (545s)
+ 2250 loss 0.210 | val RMS rel. to pair-only: E 0.503  Fnet 0.524  F 0.591  FCr 0.661  FCn 0.621 | score 0.580 (587s)
+ 2500 loss 0.208 | val RMS rel. to pair-only: E 0.496  Fnet 0.518  F 0.581  FCr 0.674  FCn 0.613 | score 0.576 (629s)
+ 2750 loss 0.207 | val RMS rel. to pair-only: E 0.489  Fnet 0.517  F 0.575  FCr 0.685  FCn 0.609 | score 0.575 (671s)
+ 3000 loss 0.171 | val RMS rel. to pair-only: E 0.486  Fnet 0.514  F 0.571  FCr 0.692  FCn 0.606 | score 0.574 (714s)
+ 3250 loss 0.174 | val RMS rel. to pair-only: E 0.483  Fnet 0.511  F 0.567  FCr 0.698  FCn 0.604 | score 0.573 (756s)
+ 3500 loss 0.148 | val RMS rel. to pair-only: E 0.482  Fnet 0.510  F 0.566  FCr 0.700  FCn 0.603 | score 0.572 (798s)
+ 3750 loss 0.182 | val RMS rel. to pair-only: E 0.481  Fnet 0.510  F 0.565  FCr 0.702  FCn 0.603 | score 0.572 (840s)
+ 4000 loss 0.160 | val RMS rel. to pair-only: E 0.481  Fnet 0.510  F 0.565  FCr 0.702  FCn 0.603 | score 0.572 (883s)
+best val score 0.572 at step 4000; final train rel E 0.455  Fnet 0.398  F 0.520  FCr 0.229  FCn 0.488
+E1203 17:42:31.708398  524368 hlo_lexer.cc:443] Failed to parse int literal: 28886442735421386879
+MoS2_MoSe2_2H      train         kx  24.15 vs  22.56 ( +7.1%)  kz  77.23 vs  77.29 ( -0.1%)  FC rel 0.258 (pair 0.528)
+MoS2_MoSe2_3R      train         kx  26.45 vs  24.30 ( +8.8%)  kz  66.36 vs  66.62 ( -0.4%)  FC rel 0.263 (pair 0.484)
+MoS2_MoTe2_2H      train         kx  26.15 vs  26.13 ( +0.1%)  kz  77.98 vs  78.71 ( -0.9%)  FC rel 0.306 (pair 0.517)
+MoS2_MoTe2_3R      train         kx  30.52 vs  29.15 ( +4.7%)  kz  68.93 vs  69.82 ( -1.3%)  FC rel 0.230 (pair 0.502)
+MoS2_WS2_2H        train         kx  21.27 vs  19.90 ( +6.9%)  kz  74.35 vs  74.52 ( -0.2%)  FC rel 0.247 (pair 0.576)
+2026-12-03 17:49:14.554300: W external/xla/xla/tsl/framework/bfc_allocator.cc:501] Allocator (GPU_0_bfc) ran out of memory trying to allocate 42.38GiB (rounded to 45510256640)requested by op 
+2026-12-03 17:49:14.554674: W external/xla/xla/tsl/framework/bfc_allocator.cc:512] *___________________________________________________________________________________________________
+E1203 17:49:14.554720  524368 pjrt_stream_executor_client.cc:3077] Execution of replica 0 failed: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 45510256528 bytes. [tf-allocator-allocation-error='']
+jax.errors.SimplifiedTraceback: For simplicity, JAX has removed its internal frames from the traceback of the following exception. Set JAX_TRACEBACK_FILTERING=off to include these.
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/pscratch/sd/k/kaigow/twist/nequix/explicit_interlayer/evaluate_learned.py", line 104, in <module>
+    main()
+  File "/pscratch/sd/k/kaigow/twist/nequix/explicit_interlayer/evaluate_learned.py", line 51, in main
+    H = calc.nn_hessian(sc)
+  File "/pscratch/sd/k/kaigow/twist/nequix/explicit_interlayer/learned.py", line 200, in nn_hessian
+    H = eqx.filter_jit(jax.hessian(f))(jnp.asarray(atoms.positions, self.nn.embed.dtype).ravel())
+  File "/pscratch/sd/k/kaigow/twist/nequix/.venv/lib/python3.10/site-packages/equinox/_jit.py", line 209, in __call__
+    return _call(self, False, args, kwargs)
+  File "/pscratch/sd/k/kaigow/twist/nequix/.venv/lib/python3.10/site-packages/equinox/_jit.py", line 263, in _call
+    marker, _, _ = out = jit_wrapper._cached(
+jaxlib.xla_extension.XlaRuntimeError: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 45510256528 bytes.

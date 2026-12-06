@@ -1,7 +1,0 @@
-# registry x gap scan (registry_scan_v1_pilot4) val: 24 frames
-# Generated: uv run python explicit_dispersion/build_registry_scan_dataset.py --version registry_scan_v1_pilot4
-
-MoS2_MoTe2_2H  # 6 frames
-MoS2_bilayer_3R  # 6 frames
-MoTe2_WSe2_2H  # 6 frames
-WS2_bilayer_2H  # 6 frames

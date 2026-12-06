@@ -1,0 +1,70 @@
+MoS2_twist_m1_near0 pipeline_symfcproj [0.02259226 0.02259226] 6s
+MoS2_twist_m1_near0 trad_sym1 [0.02259226 0.02259226] 0s
+MoS2_twist_m1_near0 trad_nosym [0.0226472 0.0226472] 0s
+MoS2_twist_m1_near0 symfc_solver [0.02793958 0.02793958] 19s
+MoS2_twist_m1_near0 mc_trad_sym1_sigma7.9e-05 {'n': 50, 'sigma': 7.921532369588762e-05, 'mean': -0.03434213453412191, 'std': 0.27787815003346733, 'min': -0.46652464283775036, 'max': 0.5322489493408908, 'frac_negative': 0.56}
+MoS2_twist_m1_near0 mc_trad_sym1_sigma1.0e-05 {'n': 50, 'sigma': 1e-05, 'mean': 0.006963439040135501, 'std': 0.08848724999346474, 'min': -0.20447934869206152, 'max': 0.13143682571242354, 'frac_negative': 0.44}
+MoS2_twist_m1_near0 mc_trad_sym1_sigma1.0e-06 {'n': 50, 'sigma': 1e-06, 'mean': 0.015990935812152204, 'std': 0.030199317780838366, 'min': -0.04818558080714743, 'max': 0.061655445728973836, 'frac_negative': 0.26}
+MoS2_twist_m1_near0 mc_trad_sym1_sigma5.4e-07 {'n': 50, 'sigma': np.float64(5.351402122940543e-07), 'mean': 0.01907736655506761, 'std': 0.01826840192918025, 'min': -0.03377149195260862, 'max': 0.04592804757701773, 'frac_negative': 0.1}
+MoS2_twist_m1_near0 prod_incar pipeline_symfcproj [0.22960051135930024, 0.22960051135930312]
+MoS2_twist_m1_near0 prod_incar trad_sym1 [0.2296005113591302, 0.22960051135924542]
+MoS2_WS2_twist_m1_near0 pipeline_symfcproj [0.04987313 0.04987313] 3s
+MoS2_WS2_twist_m1_near0 trad_sym1 [0.04987313 0.04987313] 0s
+MoS2_WS2_twist_m1_near0 trad_nosym [0.04905042 0.04905042] 0s
+MoS2_WS2_twist_m1_near0 symfc_solver [0.05025141 0.05025141] 44s
+MoS2_WS2_twist_m1_near0 mc_trad_sym1_sigma8.6e-05 {'n': 50, 'sigma': 8.636008309908143e-05, 'mean': 0.001439282326932792, 'std': 0.2289877715858741, 'min': -0.3894345841015501, 'max': 0.41389929560651173, 'frac_negative': 0.5}
+MoS2_WS2_twist_m1_near0 mc_trad_sym1_sigma1.0e-05 {'n': 50, 'sigma': 1e-05, 'mean': 0.014645236603923148, 'std': 0.08297047234973486, 'min': -0.11451748966126482, 'max': 0.1538459306113073, 'frac_negative': 0.44}
+MoS2_WS2_twist_m1_near0 mc_trad_sym1_sigma1.0e-06 {'n': 50, 'sigma': 1e-06, 'mean': 0.04983235291676798, 'std': 0.007520782523270573, 'min': 0.034547464196245554, 'max': 0.0687702929568508, 'frac_negative': 0.0}
+MoS2_WS2_twist_m1_near0 mc_trad_sym1_sigma5.8e-07 {'n': 50, 'sigma': np.float64(5.754523740827577e-07), 'mean': 0.05006940818891372, 'std': 0.005244830324439014, 'min': 0.036259757644226655, 'max': 0.06141530075567264, 'frac_negative': 0.0}
+MoS2_WS2_twist_m1_near0 prod_incar pipeline_symfcproj [-0.253440378357784, -0.2534403783575981]
+MoS2_WS2_twist_m1_near0 prod_incar trad_sym1 [-0.25344037835760985, -0.25344037835746663]
+MoS2_twist_m2_near0 pipeline_symfcproj [-0.00495798 -0.00495798] 2s
+MoS2_twist_m2_near0 trad_sym1 [-0.00495798 -0.00495798] 0s
+MoS2_twist_m2_near0 trad_nosym [-0.00811916 -0.00811916] 0s
+MoS2_twist_m2_near0 symfc_solver [0.0172386 0.0172386] 63s
+MoS2_twist_m2_near0 mc_trad_sym1_sigma9.8e-05 {'n': 50, 'sigma': 9.777232322939895e-05, 'mean': -0.051419766208901596, 'std': 0.23988824554696972, 'min': -0.43517336213316776, 'max': 0.3551301157073495, 'frac_negative': 0.58}
+MoS2_twist_m2_near0 mc_trad_sym1_sigma1.0e-05 {'n': 50, 'sigma': 1e-05, 'mean': -0.0022959974565805864, 'std': 0.07198025046560837, 'min': -0.11109414618075651, 'max': 0.12489470648375478, 'frac_negative': 0.54}
+MoS2_twist_m2_near0 mc_trad_sym1_sigma1.0e-06 {'n': 50, 'sigma': 1e-06, 'mean': -0.004474290373425492, 'std': 0.021101654932409383, 'min': -0.03481429079561656, 'max': 0.04157075668839126, 'frac_negative': 0.62}
+MoS2_twist_m2_near0 mc_trad_sym1_sigma6.4e-07 {'n': 50, 'sigma': np.float64(6.366215344338684e-07), 'mean': -0.000993027195823718, 'std': 0.017958229923094225, 'min': -0.027798112346221357, 'max': 0.029440541354792436, 'frac_negative': 0.52}
+MoS2_twist_m2_near0 prod_incar pipeline_symfcproj [-0.2182226784878348, -0.2182226784878348]
+MoS2_twist_m2_near0 prod_incar trad_sym1 [-0.2182226784879475, -0.2182226784879475]
+MoS2_WS2_twist_m2_near0 pipeline_symfcproj [0.00873669 0.00873669] 84s
+MoS2_WS2_twist_m2_near0 trad_sym1 [0.00873687 0.00873687] 0s
+MoS2_WS2_twist_m2_near0 trad_nosym [0.00925238 0.00925238] 0s
+MoS2_WS2_twist_m2_near0 symfc_solver [0.0122664 0.0122664] 421s
+MoS2_WS2_twist_m2_near0 mc_trad_sym1_sigma1.0e-04 {'n': 50, 'sigma': 0.0001033869477714735, 'mean': -0.01709120650412318, 'std': 0.1782476980087451, 'min': -0.29250352984397177, 'max': 0.33859813745540185, 'frac_negative': 0.58}
+MoS2_WS2_twist_m2_near0 mc_trad_sym1_sigma1.0e-05 {'n': 50, 'sigma': 1e-05, 'mean': 0.009811028773547564, 'std': 0.05305679703621895, 'min': -0.08277118078440308, 'max': 0.1009794769314672, 'frac_negative': 0.44}
+MoS2_WS2_twist_m2_near0 mc_trad_sym1_sigma1.0e-06 {'n': 50, 'sigma': 1e-06, 'mean': 0.0016268020931026266, 'std': 0.018079510101098362, 'min': -0.029184538621792672, 'max': 0.03449738880747328, 'frac_negative': 0.42}
+MoS2_WS2_twist_m2_near0 mc_trad_sym1_sigma9.2e-07 {'n': 50, 'sigma': np.float64(9.150911281336811e-07), 'mean': 0.002561910975569555, 'std': 0.017404016495282768, 'min': -0.028485300217927157, 'max': 0.02923004688466324, 'frac_negative': 0.4}
+MoS2_twist_m3_near0 pipeline_symfcproj [0.01858153 0.01858153] 114s
+MoS2_twist_m3_near0 trad_sym1 [0.01858153 0.01858153] 1s
+MoS2_twist_m3_near0 trad_nosym [0.0186181 0.0186181] 1s
+MoS2_twist_m3_near0 symfc_solver [0.01773799 0.01773799] 1090s
+MoS2_twist_m3_near0 mc_trad_sym1_sigma7.0e-05 {'n': 50, 'sigma': 7.008855577085551e-05, 'mean': -0.03516195542250131, 'std': 0.18310505612071498, 'min': -0.3299427605046082, 'max': 0.2843431035131398, 'frac_negative': 0.54}
+MoS2_twist_m3_near0 mc_trad_sym1_sigma1.0e-05 {'n': 50, 'sigma': 1e-05, 'mean': 0.005594396503408581, 'std': 0.07147582193856256, 'min': -0.11757630119543441, 'max': 0.1461379869313815, 'frac_negative': 0.48}
+MoS2_twist_m3_near0 mc_trad_sym1_sigma1.0e-06 {'n': 50, 'sigma': 1e-06, 'mean': 0.006924302730631781, 'std': 0.02223553204715825, 'min': -0.03521596934387296, 'max': 0.04017985324822312, 'frac_negative': 0.34}
+MoS2_twist_m3_near0 mc_trad_sym1_sigma4.5e-07 {'n': 50, 'sigma': np.float64(4.534080097252791e-07), 'mean': 0.014236196380545298, 'std': 0.01262823508985875, 'min': -0.018187311623954202, 'max': 0.027926289376241295, 'frac_negative': 0.16}
+MoTe2_twist_m1_near0 pipeline_symfcproj [0.00550323 0.00550323] 14s
+MoTe2_twist_m1_near0 trad_sym1 [0.00550323 0.00550323] 0s
+MoTe2_twist_m1_near0 trad_nosym [0.0055308 0.0055308] 0s
+MoTe2_twist_m1_near0 symfc_solver [0.00885601 0.00885601] 37s
+MoTe2_twist_m1_near0 mc_trad_sym1_sigma6.0e-05 {'n': 50, 'sigma': 6.0291157323121946e-05, 'mean': 0.0056360027768123325, 'std': 0.1794956234112057, 'min': -0.3166075418714597, 'max': 0.2778185930232103, 'frac_negative': 0.5}
+MoTe2_twist_m1_near0 mc_trad_sym1_sigma1.0e-05 {'n': 50, 'sigma': 1e-05, 'mean': -0.008169744724424572, 'std': 0.06800277644490257, 'min': -0.11162491127158933, 'max': 0.12195703802442057, 'frac_negative': 0.54}
+MoTe2_twist_m1_near0 mc_trad_sym1_sigma1.0e-06 {'n': 50, 'sigma': 1e-06, 'mean': -0.0037019284964411392, 'std': 0.02396565593638891, 'min': -0.03798861181314356, 'max': 0.033016206857925307, 'frac_negative': 0.56}
+MoTe2_twist_m1_near0 mc_trad_sym1_sigma5.0e-07 {'n': 50, 'sigma': np.float64(5.031428922971746e-07), 'mean': 0.002480408283702377, 'std': 0.014771369435580975, 'min': -0.027392666675155587, 'max': 0.024848238529780547, 'frac_negative': 0.42}
+MoTe2_twist_m2_near0 pipeline_symfcproj [0.0108216 0.0108216] 36s
+MoTe2_twist_m2_near0 trad_sym1 [0.0108216 0.0108216] 0s
+MoTe2_twist_m2_near0 trad_nosym [0.01086413 0.01086413] 0s
+MoTe2_twist_m2_near0 symfc_solver [0.01304601 0.01304601] 60s
+MoTe2_twist_m2_near0 mc_trad_sym1_sigma7.5e-05 {'n': 50, 'sigma': 7.450983626139902e-05, 'mean': 0.03568864448378679, 'std': 0.14253399664072114, 'min': -0.19971406860930277, 'max': 0.22420270792246436, 'frac_negative': 0.38}
+MoTe2_twist_m2_near0 mc_trad_sym1_sigma1.0e-05 {'n': 50, 'sigma': 1e-05, 'mean': 0.00425910479831149, 'std': 0.048154165521680496, 'min': -0.07731342897119498, 'max': 0.088789630322183, 'frac_negative': 0.5}
+MoTe2_twist_m2_near0 mc_trad_sym1_sigma1.0e-06 {'n': 50, 'sigma': 1e-06, 'mean': 0.00731115701515397, 'std': 0.013618679735776752, 'min': -0.018478513711767924, 'max': 0.03034653474072513, 'frac_negative': 0.32}
+MoTe2_twist_m2_near0 mc_trad_sym1_sigma2.3e-06 {'n': 50, 'sigma': np.float64(2.3128934430044054e-06), 'mean': 0.0028831169473031515, 'std': 0.023358370475950414, 'min': -0.03807901693055704, 'max': 0.03900682720226717, 'frac_negative': 0.46}
+MoTe2_twist_m3_near0 pipeline_symfcproj [-0.01590601 -0.01590601] 11s
+MoTe2_twist_m3_near0 trad_sym1 [-0.01590601 -0.01590601] 0s
+MoTe2_twist_m3_near0 trad_nosym [-0.01591936 -0.01591936] 0s
+MoTe2_twist_m3_near0 symfc_solver [-0.01774281 -0.01774281] 1490s
+MoTe2_twist_m3_near0 mc_trad_sym1_sigma5.3e-05 {'n': 50, 'sigma': 5.325724424684621e-05, 'mean': -0.043382060861689616, 'std': 0.09549056701474452, 'min': -0.18082106976880127, 'max': 0.14471343749830828, 'frac_negative': 0.7}
+MoTe2_twist_m3_near0 mc_trad_sym1_sigma1.0e-05 {'n': 50, 'sigma': 1e-05, 'mean': -0.009453149463091894, 'std': 0.050420617048581286, 'min': -0.08175678209182878, 'max': 0.07680636952225724, 'frac_negative': 0.64}
+MoTe2_twist_m3_near0 mc_trad_sym1_sigma1.0e-06 {'n': 50, 'sigma': 1e-06, 'mean': -0.011493212231090035, 'std': 0.01329035615186289, 'min': -0.02925286025926269, 'max': 0.01942215024690237, 'frac_negative': 0.8}
+MoTe2_twist_m3_near0 mc_trad_sym1_sigma8.3e-07 {'n': 50, 'sigma': np.float64(8.317026045818168e-07), 'mean': -0.014507843657141388, 'std': 0.010993285895253654, 'min': -0.024801740136471087, 'max': 0.015466110462832921, 'frac_negative': 0.88}

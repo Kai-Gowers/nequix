@@ -1,5 +1,10 @@
 # Twisted-bilayer phonon evaluations
 
+> **2026-12-06:** the v5 `fixed/` + `relaxpos/` runs described below, the `*_v6_regscan_pilot4` runs, `demo_model_only_a3.1922/`
+> and `gamma_zoom_v5.*` were removed (git history ≤ 868a219). Current folders are `<geom>_<model tag>` for the v7 models;
+> the production recipe is `relaxfollow_v7_cotrain_regonly_mae` (+ `relaxrattle01follow_…`), projected by
+> `scripts/project_model_twisted_fcs.py`. Small-angle model-only cells (m4–m7, no DFT) added 2026-12-06.
+
 One folder per twisted cell, named exactly like the structure in `workflow/twisted/structures/` and the DFT
 reference in `workflow/FINAL_RESULTS_TWISTED/` (e.g. `MoS2_twist_m1_near0` = MoS2 homobilayer, (m, m+1) = (1, 2),
 θ = 21.8°, 3R-seeded "near 0°" family). Inside each:

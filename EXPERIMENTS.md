@@ -3,6 +3,12 @@
 One row per Phonon Fine-Tuning (PFT) experiment run in this fork. Everything an experiment
 produces lives in one of five fixed places; this table is the map between them.
 
+> **Cleanup 2026-12-06:** everything from before the v7 generation (v1–v6 models, from-scratch and MACE baselines, their
+> configs, checkpoints, `data/healthy_2d*` datasets, `explicit_dispersion/data/{v4_*,v5_*,registry_scan_v1_pilot4}`,
+> eval folders in `phonon_comparisons/`, pre-2026-11-29 logs and their one-off scripts/sbatch files) was removed.
+> The rows below for those runs are kept as the record; their files are in git history at or before commit 868a219.
+> Kept: all `v7_*` models/configs/evals, the explicit_interlayer (split-model) work, and every script the v7 pipeline uses.
+
 | Place | What | Naming |
 |---|---|---|
 | `configs/` | training config | `nequix-healthy-2d-<exp>.yml` |
