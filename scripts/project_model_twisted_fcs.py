@@ -40,6 +40,8 @@ MODELS = {
     "v7_twm1_cotrain_maeextra": CK / "nequix-healthy-2d-pft-v7-tmd-lrealf-plus-twm1-cotrain-slide-registry-maeextra-omat-baresub-e20.nqx",
     "v7_twm1_cotrain_mae_shear02": CK / "nequix-healthy-2d-pft-v7-tmd-lrealf-plus-twm1-cotrain-slide-registry-maeextra-shear02-omat-baresub-e20.nqx",
     "v7_twm1_cotrain_mae_shear10": CK / "nequix-healthy-2d-pft-v7-tmd-lrealf-plus-twm1-cotrain-slide-registry-maeextra-shear10-omat-baresub-e20.nqx",
+    # 2026-12-05: registry-scan-only co-train; geoms relaxfollow / relaxrattle01follow = mode-followed minima
+    "v7_cotrain_regonly_mae": CK / "nequix-healthy-2d-pft-v7-tmd-lrealf-cotrain-registry-only-maeextra-omat-baresub-e20.nqx",
 }
 CELLS = ["MoS2_twist_m1_near0", "MoS2_WS2_twist_m1_near0", "MoS2_twist_m2_near0", "MoS2_WS2_twist_m2_near0", "MoS2_twist_m3_near0"]
 
@@ -73,7 +75,8 @@ def main():
                 if geom == "fixed":
                     unit = ref.unitcell
                 else:
-                    f = ROOT / "phonon_comparisons" / "twisted" / cell / f"relaxpos_{mk}" / "relaxed_structures" / f"{cell}_ft.vasp"
+                    # geom = eval directory prefix (relaxpos, relaxfollow, relaxrattle01follow)
+                    f = ROOT / "phonon_comparisons" / "twisted" / cell / f"{geom}_{mk}" / "relaxed_structures" / f"{cell}_ft.vasp"
                     a = read(f)
                     unit = PhonopyAtoms(symbols=a.get_chemical_symbols(), positions=a.positions, cell=a.cell[:])
                 ph = Phonopy(unit, supercell_matrix=ref.supercell_matrix, primitive_matrix=ref.primitive_matrix,
