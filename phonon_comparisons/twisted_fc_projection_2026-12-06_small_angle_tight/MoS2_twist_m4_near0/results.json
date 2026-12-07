@@ -1,0 +1,46 @@
+[
+ {
+  "model": "v7_cotrain_regonly_mae",
+  "cell": "MoS2_twist_m4_near0",
+  "geom": "relaxtightfollow",
+  "raw": {
+   "gamma_low6": [
+    -0.0,
+    -0.0,
+    0.0,
+    0.0183,
+    0.0183,
+    0.7747
+   ],
+   "band_min": -0.0,
+   "nearG_GM_min": -0.0003,
+   "nearG_GK_min": -0.0005,
+   "mesh_min": 0.0035,
+   "mesh_n_neg": 0,
+   "GM_char_z": 0.99
+  },
+  "projected": {
+   "gamma_low6": [
+    -0.0,
+    -0.0,
+    0.0,
+    0.0156,
+    0.0157,
+    0.7742
+   ],
+   "band_min": -0.0,
+   "nearG_GM_min": -0.0,
+   "nearG_GK_min": -0.0,
+   "mesh_min": 0.0005,
+   "mesh_n_neg": 0,
+   "GM_char_z": 0.0
+  },
+  "band_rmse_change_above1THz": 0.0001,
+  "dPhi_rms": 5.289900310222425e-06,
+  "resid_input": {
+   "t": 5.2925545890314396e-14,
+   "r": 0.023208274206536705,
+   "h": 31.461325395259156
+  }
+ }
+]

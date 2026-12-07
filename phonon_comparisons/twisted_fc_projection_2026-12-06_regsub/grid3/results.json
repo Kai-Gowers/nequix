@@ -1,0 +1,442 @@
+[
+ {
+  "model": "v7_regsub_grid3_mae",
+  "cell": "MoS2_twist_m1_near0",
+  "geom": "fixed",
+  "raw": {
+   "gamma_low6": [
+    -0.1725,
+    -0.1725,
+    -0.0,
+    0.0,
+    0.0,
+    1.0984
+   ],
+   "band_min": -0.1725,
+   "nearG_GM_min": -0.1725,
+   "nearG_GK_min": -0.1725,
+   "mesh_min": -0.1222,
+   "mesh_n_neg": 20,
+   "GM_char_z": 0.0
+  },
+  "projected": {
+   "gamma_low6": [
+    -0.1728,
+    -0.1728,
+    -0.0,
+    0.0,
+    0.0,
+    1.0984
+   ],
+   "band_min": -0.1728,
+   "nearG_GM_min": -0.1728,
+   "nearG_GK_min": -0.1728,
+   "mesh_min": -0.1227,
+   "mesh_n_neg": 5,
+   "GM_char_z": 0.0
+  },
+  "band_rmse_change_above1THz": 0.00131,
+  "dPhi_rms": 0.0001254222957723573,
+  "resid_input": {
+   "t": 2.6011419580751483e-14,
+   "r": 0.22809522849087097,
+   "h": 1.6223084908887595
+  }
+ },
+ {
+  "model": "v7_regsub_grid3_mae",
+  "cell": "MoS2_twist_m1_near0",
+  "geom": "relaxfollow",
+  "raw": {
+   "gamma_low6": [
+    -0.0,
+    -0.0,
+    -0.0,
+    0.068,
+    0.0684,
+    1.117
+   ],
+   "band_min": -0.0605,
+   "nearG_GM_min": -0.0604,
+   "nearG_GK_min": -0.0606,
+   "mesh_min": -0.0597,
+   "mesh_n_neg": 15,
+   "GM_char_z": 0.99
+  },
+  "projected": {
+   "gamma_low6": [
+    -0.0,
+    -0.0,
+    -0.0,
+    0.068,
+    0.0684,
+    1.117
+   ],
+   "band_min": -0.0,
+   "nearG_GM_min": -0.0,
+   "nearG_GK_min": -0.0,
+   "mesh_min": 0.0052,
+   "mesh_n_neg": 0,
+   "GM_char_z": 0.0
+  },
+  "band_rmse_change_above1THz": 0.00119,
+  "dPhi_rms": 0.00014484899293809258,
+  "resid_input": {
+   "t": 2.3362998276439673e-14,
+   "r": 0.229912381814088,
+   "h": 1.798976300677092
+  }
+ },
+ {
+  "model": "v7_regsub_grid3_mae",
+  "cell": "MoS2_WS2_twist_m1_near0",
+  "geom": "fixed",
+  "raw": {
+   "gamma_low6": [
+    -0.1611,
+    -0.1611,
+    -0.0,
+    -0.0,
+    0.0,
+    1.0066
+   ],
+   "band_min": -0.1611,
+   "nearG_GM_min": -0.1611,
+   "nearG_GK_min": -0.1611,
+   "mesh_min": -0.1136,
+   "mesh_n_neg": 14,
+   "GM_char_z": 0.0
+  },
+  "projected": {
+   "gamma_low6": [
+    -0.1613,
+    -0.1613,
+    0.0,
+    0.0,
+    0.0,
+    1.0066
+   ],
+   "band_min": -0.1613,
+   "nearG_GM_min": -0.1613,
+   "nearG_GK_min": -0.1613,
+   "mesh_min": -0.114,
+   "mesh_n_neg": 5,
+   "GM_char_z": 0.0
+  },
+  "band_rmse_change_above1THz": 0.00061,
+  "dPhi_rms": 0.0001098481322781131,
+  "resid_input": {
+   "t": 2.5765197267380024e-14,
+   "r": 0.22586082038281782,
+   "h": 7.54255858674822
+  }
+ },
+ {
+  "model": "v7_regsub_grid3_mae",
+  "cell": "MoS2_WS2_twist_m1_near0",
+  "geom": "relaxfollow",
+  "raw": {
+   "gamma_low6": [
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0763,
+    0.0799,
+    1.0428
+   ],
+   "band_min": -0.0361,
+   "nearG_GM_min": -0.0362,
+   "nearG_GK_min": -0.0359,
+   "mesh_min": -0.036,
+   "mesh_n_neg": 10,
+   "GM_char_z": 0.99
+  },
+  "projected": {
+   "gamma_low6": [
+    -0.0,
+    -0.0,
+    0.0,
+    0.0763,
+    0.0799,
+    1.0428
+   ],
+   "band_min": -0.0,
+   "nearG_GM_min": -0.0,
+   "nearG_GK_min": -0.0,
+   "mesh_min": 0.0052,
+   "mesh_n_neg": 0,
+   "GM_char_z": 0.05
+  },
+  "band_rmse_change_above1THz": 0.00055,
+  "dPhi_rms": 0.00012503948317366828,
+  "resid_input": {
+   "t": 2.6554821709601217e-14,
+   "r": 0.22340904248679871,
+   "h": 8.077624749556684
+  }
+ },
+ {
+  "model": "v7_regsub_grid3_mae",
+  "cell": "MoS2_twist_m2_near0",
+  "geom": "fixed",
+  "raw": {
+   "gamma_low6": [
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0665,
+    0.0665,
+    1.098
+   ],
+   "band_min": -0.038,
+   "nearG_GM_min": -0.038,
+   "nearG_GK_min": -0.038,
+   "mesh_min": -0.038,
+   "mesh_n_neg": 24,
+   "GM_char_z": 0.99
+  },
+  "projected": {
+   "gamma_low6": [
+    -0.0,
+    0.0,
+    0.0,
+    0.0664,
+    0.0664,
+    1.098
+   ],
+   "band_min": -0.0,
+   "nearG_GM_min": -0.0,
+   "nearG_GK_min": -0.0,
+   "mesh_min": 0.0024,
+   "mesh_n_neg": 0,
+   "GM_char_z": 0.74
+  },
+  "band_rmse_change_above1THz": 0.00146,
+  "dPhi_rms": 0.00034024673172994703,
+  "resid_input": {
+   "t": 2.1940782524154656e-14,
+   "r": 0.3104017888871461,
+   "h": 58.403667507016
+  }
+ },
+ {
+  "model": "v7_regsub_grid3_mae",
+  "cell": "MoS2_twist_m2_near0",
+  "geom": "relaxfollow",
+  "raw": {
+   "gamma_low6": [
+    -0.0,
+    0.0,
+    0.0,
+    0.0607,
+    0.0607,
+    1.1071
+   ],
+   "band_min": -0.0379,
+   "nearG_GM_min": -0.0379,
+   "nearG_GK_min": -0.0379,
+   "mesh_min": -0.0379,
+   "mesh_n_neg": 24,
+   "GM_char_z": 0.99
+  },
+  "projected": {
+   "gamma_low6": [
+    -0.0,
+    0.0,
+    0.0,
+    0.0605,
+    0.0605,
+    1.1071
+   ],
+   "band_min": -0.0,
+   "nearG_GM_min": -0.0,
+   "nearG_GK_min": -0.0,
+   "mesh_min": 0.0023,
+   "mesh_n_neg": 0,
+   "GM_char_z": 0.88
+  },
+  "band_rmse_change_above1THz": 0.00146,
+  "dPhi_rms": 0.00034056000290722807,
+  "resid_input": {
+   "t": 2.5549007354186415e-14,
+   "r": 0.3072387383077726,
+   "h": 58.8933986467289
+  }
+ },
+ {
+  "model": "v7_regsub_grid3_mae",
+  "cell": "MoS2_WS2_twist_m2_near0",
+  "geom": "fixed",
+  "raw": {
+   "gamma_low6": [
+    -0.0,
+    0.0,
+    0.0,
+    0.0613,
+    0.0613,
+    1.0132
+   ],
+   "band_min": -0.0425,
+   "nearG_GM_min": -0.0425,
+   "nearG_GK_min": -0.0426,
+   "mesh_min": -0.0424,
+   "mesh_n_neg": 32,
+   "GM_char_z": 0.99
+  },
+  "projected": {
+   "gamma_low6": [
+    -0.0,
+    -0.0,
+    0.0,
+    0.0612,
+    0.0612,
+    1.0132
+   ],
+   "band_min": -0.0,
+   "nearG_GM_min": -0.0,
+   "nearG_GK_min": -0.0,
+   "mesh_min": 0.0022,
+   "mesh_n_neg": 0,
+   "GM_char_z": 0.0
+  },
+  "band_rmse_change_above1THz": 0.00105,
+  "dPhi_rms": 0.00034098886195706087,
+  "resid_input": {
+   "t": 2.8351453129626947e-14,
+   "r": 0.31834409634941263,
+   "h": 51.156265048124965
+  }
+ },
+ {
+  "model": "v7_regsub_grid3_mae",
+  "cell": "MoS2_WS2_twist_m2_near0",
+  "geom": "relaxfollow",
+  "raw": {
+   "gamma_low6": [
+    -0.0,
+    0.0,
+    0.0,
+    0.0532,
+    0.0532,
+    1.0257
+   ],
+   "band_min": -0.0425,
+   "nearG_GM_min": -0.0426,
+   "nearG_GK_min": -0.0426,
+   "mesh_min": -0.0424,
+   "mesh_n_neg": 32,
+   "GM_char_z": 0.99
+  },
+  "projected": {
+   "gamma_low6": [
+    -0.0,
+    -0.0,
+    0.0,
+    0.053,
+    0.0531,
+    1.0257
+   ],
+   "band_min": -0.0,
+   "nearG_GM_min": -0.0,
+   "nearG_GK_min": -0.0,
+   "mesh_min": 0.002,
+   "mesh_n_neg": 0,
+   "GM_char_z": 0.0
+  },
+  "band_rmse_change_above1THz": 0.00104,
+  "dPhi_rms": 0.000341928051945286,
+  "resid_input": {
+   "t": 2.675290544651432e-14,
+   "r": 0.3156842742515487,
+   "h": 51.94269880386305
+  }
+ },
+ {
+  "model": "v7_regsub_grid3_mae",
+  "cell": "MoS2_twist_m3_near0",
+  "geom": "fixed",
+  "raw": {
+   "gamma_low6": [
+    -0.0,
+    -0.0,
+    0.0,
+    0.0324,
+    0.0324,
+    1.0787
+   ],
+   "band_min": -0.0026,
+   "nearG_GM_min": -0.0031,
+   "nearG_GK_min": -0.0031,
+   "mesh_min": 0.0073,
+   "mesh_n_neg": 0,
+   "GM_char_z": 0.99
+  },
+  "projected": {
+   "gamma_low6": [
+    -0.0,
+    0.0,
+    0.0,
+    0.0319,
+    0.0322,
+    1.0787
+   ],
+   "band_min": -0.0,
+   "nearG_GM_min": -0.0,
+   "nearG_GK_min": -0.0,
+   "mesh_min": 0.001,
+   "mesh_n_neg": 0,
+   "GM_char_z": 1.0
+  },
+  "band_rmse_change_above1THz": 0.00092,
+  "dPhi_rms": 7.746293938838313e-05,
+  "resid_input": {
+   "t": 3.836687911817904e-14,
+   "r": 0.18983864267118059,
+   "h": 6.9099088810698355
+  }
+ },
+ {
+  "model": "v7_regsub_grid3_mae",
+  "cell": "MoS2_twist_m3_near0",
+  "geom": "relaxfollow",
+  "raw": {
+   "gamma_low6": [
+    -0.0,
+    0.0,
+    0.0,
+    0.0212,
+    0.0212,
+    1.0941
+   ],
+   "band_min": -0.0033,
+   "nearG_GM_min": -0.004,
+   "nearG_GK_min": -0.004,
+   "mesh_min": 0.0074,
+   "mesh_n_neg": 0,
+   "GM_char_z": 0.98
+  },
+  "projected": {
+   "gamma_low6": [
+    -0.0,
+    0.0,
+    0.0,
+    0.0203,
+    0.0208,
+    1.0942
+   ],
+   "band_min": -0.0,
+   "nearG_GM_min": -0.0,
+   "nearG_GK_min": -0.0,
+   "mesh_min": 0.0008,
+   "mesh_n_neg": 0,
+   "GM_char_z": 1.0
+  },
+  "band_rmse_change_above1THz": 0.00093,
+  "dPhi_rms": 7.761226655352621e-05,
+  "resid_input": {
+   "t": 4.6802839381854255e-14,
+   "r": 0.18923928720249295,
+   "h": 8.021075453852367
+  }
+ }
+]
