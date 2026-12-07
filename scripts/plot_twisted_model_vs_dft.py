@@ -10,7 +10,8 @@ Path   = Γ–K–M–Γ in the reference primitive cell (K = (1/3, 1/3, 0)).
 Stage 1 (GPU, once): model projected FCs → <out>/fc/<cell>_model_fc.npy (skipped if present).
 Stage 2 (any node): band data cached in <out>/fc/<cell>_bands.npz, then <out>/<cell>_{bands,gamma_zoom}.{pdf,png},
          <out>/twisted_model_vs_dft_per_material.pdf (one page per cell: full | zoom, + <cell>_page.png) and
-         <out>/twisted_model_vs_dft_all5.{pdf,png} (all 5 cells on one page).
+         <out>/twisted_model_vs_dft_all5.{pdf,png} (all 5 cells on one page) and <out>/twisted_gamma_zoom_all5.{pdf,png}
+         (low-frequency window of the full path, 1 x 5, laid out like phonon_comparisons/twisted/gamma_zoom_v7_all48).
 
   uv run python scripts/plot_twisted_model_vs_dft.py            # both stages
   uv run python scripts/plot_twisted_model_vs_dft.py --plot-only
@@ -90,50 +91,57 @@ def band_data(cell, ph_dft, ph_mod, cache):
     return d
 
 
+DFT_STYLE = dict(color="#1f1f1f", lw=1.6, ls="-")        # same palette as gamma_zoom_v7_all48
+MOD_STYLE = dict(color="#1f77b4", lw=1.3, ls="-")
+DFT_LABEL = "DFT (PBE+D3, grid-tight + projected)"
+MOD_LABEL = "v7_cotrain_regonly_mae + D3 (mode-followed, projected)"
+
+
 def _legend():
     from matplotlib.lines import Line2D
-    return [Line2D([], [], color="k", lw=1.2, label="DFT (PBE+D3)"),
-            Line2D([], [], color="tab:red", lw=1.0, ls="--", label="model")]
+    return [Line2D([], [], **DFT_STYLE, label=DFT_LABEL), Line2D([], [], **MOD_STYLE, label=MOD_LABEL)]
 
 
-def draw_full(ax, d, title, fs=8):
+def gamma_modes(row):
+    """Shear (lowest non-acoustic mode, sign kept) and breathing (third non-acoustic) at Γ."""
+    g = np.sort(row)
+    non_ac = [f for f in g[:8] if abs(f) > 1e-3]
+    return non_ac[0], (non_ac[2] if len(non_ac) > 2 else np.nan)
+
+
+def _path(ax, d, ylim=None, thin=False):
     x, fd, fm = d["full_x"], d["full_dft"], d["full_mod"]
+    ds, ms = (dict(DFT_STYLE, lw=0.5), dict(MOD_STYLE, lw=1.4)) if thin else (DFT_STYLE, MOD_STYLE)
     for xs, a, b in zip(x, fd, fm):
-        ax.plot(xs, a, color="k", lw=0.7)
-        ax.plot(xs, b, color="tab:red", lw=0.5, ls=(0, (3, 2)), alpha=0.85)
+        ax.plot(xs, a, **ds, zorder=3)
+        ax.plot(xs, b, **ms, zorder=2)
     ticks = [x[0][0]] + [s[-1] for s in x]
     for t in ticks[1:-1]:
-        ax.axvline(t, color="0.6", lw=0.5)
-    ax.axhline(0, color="0.6", lw=0.5)
+        ax.axvline(t, color="0.8", lw=0.8, zorder=0)
+    ax.axhline(0, color="0.5", lw=0.8, zorder=0)
     ax.set_xticks(ticks, ["Γ", "K", "M", "Γ"])
     ax.set_xlim(ticks[0], ticks[-1])
-    ax.set_ylabel("Frequency (THz)")
-    ax.set_title(title, fontsize=fs + 3)
-    ax.legend(handles=_legend(), loc="upper right", fontsize=fs, framealpha=1.0)
+    if ylim:
+        ax.set_ylim(*ylim)
 
 
-def draw_zoom(ax, d, title, fs=8):
-    x, fd, fm = d["zoom_x"], d["zoom_dft"], d["zoom_mod"]
-    for xs, a, b in zip(x, fd, fm):
-        ax.plot(xs, a, color="k", lw=1.2)
-        ax.plot(xs, b, color="tab:red", lw=1.0, ls="--")
-    xg = x[0][-1]
-    ax.axvline(xg, color="0.6", lw=0.5)
-    ax.axhline(0, color="0.6", lw=0.5)
-    ax.set_xticks([x[0][0], xg, x[1][-1]], ["0.3 M", "Γ", "0.3 K"])
-    ax.set_xlim(x[0][0], x[1][-1])
-    ax.set_ylim(-0.05, 0.6)
-    lo = min(fd[0].min(), fd[1].min(), fm[0].min(), fm[1].min())
-    ax.set_ylabel("Frequency (THz)")
+def draw_full(ax, d, title, fs=8, legend=True):
+    _path(ax, d, thin=True)   # 0-14 THz: thin DFT over a wider model line; blue shows only where they differ
+    ax.set_ylabel("frequency (THz)")
     ax.set_title(title, fontsize=fs + 3)
-    gd, gm = np.sort(fd[1][0])[3:6], np.sort(fm[1][0])[3:6]   # Γ: 3 acoustic zeros, then shear pair, breathing
-    txt = (f"Γ shear: DFT {gd[0]:.3f}/{gd[1]:.3f}, model {gm[0]:.3f}/{gm[1]:.3f} THz\n"
-           f"Γ breathing: DFT {gd[2]:.3f}, model {gm[2]:.3f} THz\n"
-           f"min freq in window: {lo:.4f} THz")
-    ax.text(0.02, 0.97, txt, transform=ax.transAxes, va="top", fontsize=fs - 0.5,
-            bbox=dict(facecolor="white", edgecolor="0.7", alpha=0.9))
-    ax.legend(handles=_legend(), loc="upper right", fontsize=fs, framealpha=1.0)
-    return gd, gm, lo
+    if legend:
+        ax.legend(handles=_legend(), loc="upper right", fontsize=fs, framealpha=1.0)
+
+
+def draw_zoom(ax, d, title, fs=8, ylim=(-0.3, 1.6)):
+    """Low-frequency window of the full Γ–K–M–Γ path, as in gamma_zoom_v7_all48."""
+    _path(ax, d, ylim)
+    ax.set_title(title, fontsize=fs + 2)
+    for k, (bands, style) in enumerate(((d["full_dft"], DFT_STYLE), (d["full_mod"], MOD_STYLE))):
+        shear, breathing = gamma_modes(bands[0][0])
+        ax.annotate(f"Γ shear {shear:+.3f}, breathing {breathing:.2f}", xy=(0.03, 0.97 - 0.08 * k),
+                    xycoords="axes fraction", fontsize=fs, color=style["color"], va="top", zorder=10,
+                    bbox=dict(boxstyle="square,pad=0.15", fc="white", ec="none", alpha=0.85))
 
 
 def make_figures(data, out):
@@ -147,6 +155,10 @@ def make_figures(data, out):
         for kind, fn, t in (("bands", draw_full, title), ("gamma_zoom", draw_zoom, f"{title}: zoom near Γ")):
             fig, ax = plt.subplots(figsize=(6, 4.5))
             fn(ax, d, t)
+            if kind == "gamma_zoom":
+                ax.set_ylabel("frequency (THz)")
+                ax.legend(handles=_legend(), loc="lower center", bbox_to_anchor=(0.5, -0.3), ncol=1,
+                          frameon=False, fontsize=8)
             fig.tight_layout()
             for ext in ("pdf", "png"):
                 fig.savefig(out / f"{cell}_{kind}.{ext}", dpi=200)
@@ -157,10 +169,11 @@ def make_figures(data, out):
     with PdfPages(out / "twisted_model_vs_dft_per_material.pdf") as pdf:
         for cell, (title, d) in data.items():
             fig, (a1, a2) = plt.subplots(1, 2, figsize=(12, 4.8))
-            draw_full(a1, d, "Full path")
-            draw_zoom(a2, d, "Zoom near Γ")
+            draw_full(a1, d, "Full path", legend=False)
+            draw_zoom(a2, d, "Low-frequency window (Γ interlayer modes)")
+            fig.legend(handles=_legend(), loc="lower center", ncol=2, frameon=False, bbox_to_anchor=(0.5, -0.01))
             fig.suptitle(f"{title}: {sup}", fontsize=12)
-            fig.tight_layout()
+            fig.tight_layout(rect=(0, 0.05, 1, 1))
             pdf.savefig(fig)
             fig.savefig(out / f"{cell}_page.png", dpi=170)
             plt.close(fig)
@@ -169,12 +182,26 @@ def make_figures(data, out):
     fig, axes = plt.subplots(len(data), 2, figsize=(11, 3.2 * len(data)),
                              gridspec_kw={"width_ratios": [1.15, 1]})
     for row, (cell, (title, d)) in zip(axes, data.items()):
-        draw_full(row[0], d, f"{title}: full path", fs=6.5)
-        draw_zoom(row[1], d, f"{title}: zoom near Γ", fs=6.5)
+        draw_full(row[0], d, f"{title}: full path", fs=6.5, legend=False)
+        draw_zoom(row[1], d, f"{title}: low-frequency window", fs=6.5)
+    fig.legend(handles=_legend(), loc="lower center", ncol=2, frameon=False, bbox_to_anchor=(0.5, 0.0))
     fig.suptitle(sup, fontsize=12)
-    fig.tight_layout(rect=(0, 0, 1, 0.985))
+    fig.tight_layout(rect=(0, 0.015, 1, 0.985))
     for ext in ("pdf", "png"):
         fig.savefig(out / f"twisted_model_vs_dft_all5.{ext}", dpi=170)
+    plt.close(fig)
+
+    # 4. Γ zoom overview laid out like gamma_zoom_v7_all48 (columns = cells, shared y, legend underneath)
+    fig, axes = plt.subplots(1, len(data), figsize=(4.0 * len(data), 4.2), sharey=True, constrained_layout=True)
+    for c, (ax, (cell, (title, d))) in enumerate(zip(axes, data.items())):
+        draw_zoom(ax, d, title)
+        if c == 0:
+            ax.set_ylabel("frequency (THz)")
+    fig.legend(handles=_legend(), loc="lower center", ncol=2, frameon=False, bbox_to_anchor=(0.5, -0.09))
+    fig.suptitle("Twisted bilayers, low-frequency window (Γ interlayer modes): model (mode-followed, projected) "
+                 "vs DFT; frequencies in THz, negative = imaginary", fontsize=11)
+    for ext in ("pdf", "png"):
+        fig.savefig(out / f"twisted_gamma_zoom_all5.{ext}", dpi=160, bbox_inches="tight")
     plt.close(fig)
 
 
