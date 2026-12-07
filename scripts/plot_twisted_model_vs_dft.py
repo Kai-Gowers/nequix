@@ -8,7 +8,9 @@ DFT    = workflow/FINAL_RESULTS_TWISTED/<cell> (grid-tight, invariance-projected
 Path   = Γ–K–M–Γ in the reference primitive cell (K = (1/3, 1/3, 0)).
 
 Stage 1 (GPU, once): model projected FCs → <out>/fc/<cell>_model_fc.npy (skipped if present).
-Stage 2 (any node): <out>/<cell>_bands.{pdf,png} and <out>/<cell>_gamma_zoom.{pdf,png}.
+Stage 2 (any node): band data cached in <out>/fc/<cell>_bands.npz, then <out>/<cell>_{bands,gamma_zoom}.{pdf,png},
+         <out>/twisted_model_vs_dft_per_material.pdf (one page per cell: full | zoom, + <cell>_page.png) and
+         <out>/twisted_model_vs_dft_all5.{pdf,png} (all 5 cells on one page).
 
   uv run python scripts/plot_twisted_model_vs_dft.py            # both stages
   uv run python scripts/plot_twisted_model_vs_dft.py --plot-only
@@ -73,19 +75,29 @@ def bands(ph, segs, n):
     return bd["distances"], bd["frequencies"]
 
 
-def plot_cell(cell, title, ph_dft, ph_mod, out):
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-    from matplotlib.lines import Line2D
-    leg = [Line2D([], [], color="k", lw=1.2, label="DFT (PBE+D3)"),
-           Line2D([], [], color="tab:red", lw=1.0, ls="--", label="model")]
+def band_data(cell, ph_dft, ph_mod, cache):
+    """Full-path and Γ-zoom bands for DFT and model, cached (band runs are the slow part)."""
+    if cache.exists():
+        z = np.load(cache, allow_pickle=True)
+        return {k: list(z[k]) for k in z.files}
+    f = 0.30
+    d = {}
+    for key, segs, n in (("full", [(G, K), (K, M), (M, G)], 101), ("zoom", [(f * M, G), (G, f * K)], 301)):
+        x, fd = bands(ph_dft, segs, n)
+        _, fm = bands(ph_mod, segs, n)
+        d[f"{key}_x"], d[f"{key}_dft"], d[f"{key}_mod"] = x, fd, fm
+    np.savez(cache, **{k: np.array(v, dtype=object) for k, v in d.items()})
+    return d
 
-    # full path Γ–K–M–Γ
-    segs = [(G, K), (K, M), (M, G)]
-    x, fd = bands(ph_dft, segs, 101)
-    _, fm = bands(ph_mod, segs, 101)
-    fig, ax = plt.subplots(figsize=(6, 4.5))
+
+def _legend():
+    from matplotlib.lines import Line2D
+    return [Line2D([], [], color="k", lw=1.2, label="DFT (PBE+D3)"),
+            Line2D([], [], color="tab:red", lw=1.0, ls="--", label="model")]
+
+
+def draw_full(ax, d, title, fs=8):
+    x, fd, fm = d["full_x"], d["full_dft"], d["full_mod"]
     for xs, a, b in zip(x, fd, fm):
         ax.plot(xs, a, color="k", lw=0.7)
         ax.plot(xs, b, color="tab:red", lw=0.5, ls=(0, (3, 2)), alpha=0.85)
@@ -96,19 +108,12 @@ def plot_cell(cell, title, ph_dft, ph_mod, out):
     ax.set_xticks(ticks, ["Γ", "K", "M", "Γ"])
     ax.set_xlim(ticks[0], ticks[-1])
     ax.set_ylabel("Frequency (THz)")
-    ax.set_title(title)
-    ax.legend(handles=leg, loc="upper right", fontsize=8, framealpha=1.0)
-    fig.tight_layout()
-    for ext in ("pdf", "png"):
-        fig.savefig(out / f"{cell}_bands.{ext}", dpi=200)
-    plt.close(fig)
+    ax.set_title(title, fontsize=fs + 3)
+    ax.legend(handles=_legend(), loc="upper right", fontsize=fs, framealpha=1.0)
 
-    # Γ zoom: M→Γ→K, the 30 % of each leg nearest Γ, low-frequency window
-    f = 0.30
-    segs = [(f * M, G), (G, f * K)]
-    x, fd = bands(ph_dft, segs, 301)
-    _, fm = bands(ph_mod, segs, 301)
-    fig, ax = plt.subplots(figsize=(6, 4.5))
+
+def draw_zoom(ax, d, title, fs=8):
+    x, fd, fm = d["zoom_x"], d["zoom_dft"], d["zoom_mod"]
     for xs, a, b in zip(x, fd, fm):
         ax.plot(xs, a, color="k", lw=1.2)
         ax.plot(xs, b, color="tab:red", lw=1.0, ls="--")
@@ -120,20 +125,57 @@ def plot_cell(cell, title, ph_dft, ph_mod, out):
     ax.set_ylim(-0.05, 0.6)
     lo = min(fd[0].min(), fd[1].min(), fm[0].min(), fm[1].min())
     ax.set_ylabel("Frequency (THz)")
-    ax.set_title(f"{title}: zoom near Γ")
-    # Γ lowest optical (shear pair, breathing) annotated
-    gd, gm = np.sort(fd[1][0])[3:6], np.sort(fm[1][0])[3:6]
+    ax.set_title(title, fontsize=fs + 3)
+    gd, gm = np.sort(fd[1][0])[3:6], np.sort(fm[1][0])[3:6]   # Γ: 3 acoustic zeros, then shear pair, breathing
     txt = (f"Γ shear: DFT {gd[0]:.3f}/{gd[1]:.3f}, model {gm[0]:.3f}/{gm[1]:.3f} THz\n"
            f"Γ breathing: DFT {gd[2]:.3f}, model {gm[2]:.3f} THz\n"
            f"min freq in window: {lo:.4f} THz")
-    ax.text(0.02, 0.97, txt, transform=ax.transAxes, va="top", fontsize=7.5,
+    ax.text(0.02, 0.97, txt, transform=ax.transAxes, va="top", fontsize=fs - 0.5,
             bbox=dict(facecolor="white", edgecolor="0.7", alpha=0.9))
-    ax.legend(handles=leg, loc="upper right", fontsize=8, framealpha=1.0)
-    fig.tight_layout()
-    for ext in ("pdf", "png"):
-        fig.savefig(out / f"{cell}_gamma_zoom.{ext}", dpi=200)
-    plt.close(fig)
+    ax.legend(handles=_legend(), loc="upper right", fontsize=fs, framealpha=1.0)
     return gd, gm, lo
+
+
+def make_figures(data, out):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.backends.backend_pdf import PdfPages
+
+    # 1. single figures
+    for cell, (title, d) in data.items():
+        for kind, fn, t in (("bands", draw_full, title), ("gamma_zoom", draw_zoom, f"{title}: zoom near Γ")):
+            fig, ax = plt.subplots(figsize=(6, 4.5))
+            fn(ax, d, t)
+            fig.tight_layout()
+            for ext in ("pdf", "png"):
+                fig.savefig(out / f"{cell}_{kind}.{ext}", dpi=200)
+            plt.close(fig)
+
+    # 2. one page per material (full | zoom), all pages in one PDF + a PNG per page
+    sup = "Model (v7_cotrain_regonly_mae, mode-followed, projected) vs DFT"
+    with PdfPages(out / "twisted_model_vs_dft_per_material.pdf") as pdf:
+        for cell, (title, d) in data.items():
+            fig, (a1, a2) = plt.subplots(1, 2, figsize=(12, 4.8))
+            draw_full(a1, d, "Full path")
+            draw_zoom(a2, d, "Zoom near Γ")
+            fig.suptitle(f"{title}: {sup}", fontsize=12)
+            fig.tight_layout()
+            pdf.savefig(fig)
+            fig.savefig(out / f"{cell}_page.png", dpi=170)
+            plt.close(fig)
+
+    # 3. all five on one page (rows = materials, columns = full | zoom)
+    fig, axes = plt.subplots(len(data), 2, figsize=(11, 3.2 * len(data)),
+                             gridspec_kw={"width_ratios": [1.15, 1]})
+    for row, (cell, (title, d)) in zip(axes, data.items()):
+        draw_full(row[0], d, f"{title}: full path", fs=6.5)
+        draw_zoom(row[1], d, f"{title}: zoom near Γ", fs=6.5)
+    fig.suptitle(sup, fontsize=12)
+    fig.tight_layout(rect=(0, 0, 1, 0.985))
+    for ext in ("pdf", "png"):
+        fig.savefig(out / f"twisted_model_vs_dft_all5.{ext}", dpi=170)
+    plt.close(fig)
 
 
 def main():
@@ -149,12 +191,14 @@ def main():
         sys.path.insert(0, str(ROOT / "explicit_dispersion"))
         from d3 import NequixD3Calculator
         calc = NequixD3Calculator(NequixCalculator(model_path=str(CKPT), backend="jax", use_kernel=False))
+    data = {}
     for cell, title in CELLS.items():
         ref = dft_phonopy(cell)
         mod = model_phonopy(cell, ref, out / "fc" / f"{cell}_model_fc.npy", calc)
-        gd, gm, lo = plot_cell(cell, title, ref, mod, out)
-        print(f"{cell:26s} shear DFT {gd[0]:.3f}/{gd[1]:.3f} model {gm[0]:.3f}/{gm[1]:.3f}  "
-              f"breathing DFT {gd[2]:.3f} model {gm[2]:.3f}  zoom-window min {lo:.4f}", flush=True)
+        data[cell] = (title, band_data(cell, ref, mod, out / "fc" / f"{cell}_bands.npz"))
+        print(f"{cell}: bands ready", flush=True)
+    make_figures(data, out)
+    print("figures written", flush=True)
 
 
 if __name__ == "__main__":
