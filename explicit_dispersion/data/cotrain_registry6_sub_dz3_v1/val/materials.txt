@@ -1,0 +1,12 @@
+# val: E/F/stress co-training rows {'registry_scan6': 801} (slide rows repeated x0 in train)
+# Generated: uv run python explicit_dispersion/build_slide_registry_cotrain_dataset.py --slide-repeat 0 --nproc 32 --output-root explicit_dispersion/data/cotrain_registry6_sub_dz3_v1 --dz -0.1 0 0.1
+
+MoS2_WSe2_3R
+MoS2_bilayer_2H
+MoSe2_WSe2_2H
+MoSe2_WSe2_3R
+MoSe2_WTe2_2H
+MoTe2_WS2_2H
+MoTe2_WS2_3R
+WS2_WSe2_2H
+WS2_WSe2_3R

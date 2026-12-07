@@ -384,6 +384,7 @@ def train(config_path):
         batch_size=config["batch_size"],
         n_graph=config.get("n_graph", None),
         shuffle=True,
+        seed=config.get("shuffle_seed", 0),  # 2026-12-06: replicate runs; default 0 = previous behaviour
         max_n_nodes=stats["max_n_nodes"],
         max_n_edges=stats["max_n_edges"],
         avg_n_nodes=stats["avg_n_nodes"],
@@ -418,6 +419,7 @@ def train(config_path):
         extra_train_dataset,
         batch_size=original_config["batch_size"],
         shuffle=True,
+        seed=config.get("shuffle_seed", 0),
         max_n_nodes=original_config["max_n_nodes"],
         max_n_edges=original_config["max_n_edges"],
         avg_n_nodes=original_config["avg_n_nodes"],
