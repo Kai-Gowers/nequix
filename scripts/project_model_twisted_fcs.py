@@ -44,7 +44,7 @@ MODELS = {
     "v7_cotrain_regonly_mae": CK / "nequix-healthy-2d-pft-v7-tmd-lrealf-cotrain-registry-only-maeextra-omat-baresub-e20.nqx",
     # 2026-12-06: scan-subset ablations of regonly (sbatch/perlmutter/submit_regsub_ablations.sh); rep1 = full-scan replicate
     **{f"v7_regsub_{v}_mae": CK / f"nequix-healthy-2d-pft-v7-tmd-lrealf-cotrain-regsub-{v}-maeextra-omat-baresub-e20.nqx"
-       for v in ("highsym", "grid3", "dz0", "dz3", "stride3", "minimal", "rep1")},
+       for v in ("highsym", "grid3", "dz0", "dz3", "stride3", "minimal", "rep1", "grid3s1", "stride3s1")},
 }
 CELLS = ["MoS2_twist_m1_near0", "MoS2_WS2_twist_m1_near0", "MoS2_twist_m2_near0", "MoS2_WS2_twist_m2_near0", "MoS2_twist_m3_near0"]
 
