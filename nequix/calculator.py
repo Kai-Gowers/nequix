@@ -15,7 +15,7 @@ from nequix.data import (
 )
 from nequix.model import load_model as load_model_jax
 from nequix.model import save_model as save_model_jax
-from nequix.pft.hessian import hessian_linearized
+from nequix.pft.hessian import hessian_blocked, hessian_linearized
 
 
 def from_pretrained(
@@ -217,8 +217,17 @@ class NequixCalculator(Calculator):
             full_3x3_to_voigt_6_stress(np.array(stress[0])) if stress is not None else None
         )
 
-    def get_hessian(self, atoms=None):
+    def get_hessian(self, atoms=None, method="linearize", block_size=64):
+        """Analytic Hessian (n, n, 3, 3), eV/A^2.
+
+        method="linearize" (default): one jax.linearize, all 3n columns in one compiled map; fast,
+        but keeps the full linearization (~13 GB per 1000 atoms for the v7 TMD model).
+        method="blocked": jvp-of-grad, `block_size` columns per call; memory ~ one force call
+        times the block size, for cells too large for "linearize".
+        """
         assert self.backend == "jax", "Hessian calculation currently only supported for JAX backend"
+        if method not in ("linearize", "blocked"):
+            raise ValueError(f"unknown Hessian method {method!r}")
         if atoms is None and self.atoms is None:
             raise ValueError("atoms not set")
         if atoms is None:
@@ -227,5 +236,7 @@ class NequixCalculator(Calculator):
         processed_graph = preprocess_graph(atoms, self.atom_indices, self.cutoff, False)
         graph = dict_to_graphstuple(processed_graph)
         graph = self._pad_graph_jax(graph, True)
+        if method == "blocked":
+            return hessian_blocked(self.model, graph, n_atoms, block_size=block_size)
         hessian = eqx.filter_jit(hessian_linearized)(self.model, graph)
         return np.array(hessian[:n_atoms, :n_atoms, :, :], copy=True)

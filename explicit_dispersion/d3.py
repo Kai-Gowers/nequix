@@ -184,8 +184,9 @@ class NequixD3Calculator(Calculator):
         e_d3, f_d3, s_d3 = b.get_potential_energy(), b.get_forces(), b.get_stress()
         self.results = {"energy": e_ml + e_d3, "free_energy": e_ml + e_d3, "forces": f_ml + f_d3, "stress": s_ml + s_d3}
 
-    def get_hessian(self, atoms: Atoms, fc_d3: np.ndarray | None = None) -> np.ndarray:
-        h_ml = np.asarray(self.nequix.get_hessian(atoms))
+    def get_hessian(self, atoms: Atoms, fc_d3: np.ndarray | None = None, **hessian_kwargs) -> np.ndarray:
+        """hessian_kwargs (method, block_size) go to NequixCalculator.get_hessian."""
+        h_ml = np.asarray(self.nequix.get_hessian(atoms, **hessian_kwargs))
         h_d3 = d3_hessian_analytic(atoms) if fc_d3 is None else np.asarray(fc_d3)
         if h_d3.shape != h_ml.shape:
             raise ValueError(f"D3 Hessian shape {h_d3.shape} != model Hessian shape {h_ml.shape}")
