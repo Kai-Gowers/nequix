@@ -1,0 +1,5 @@
+NVIDIA A100-SXM4-40GB, 40960 MiB
+MoS2_twist_m4_near0: no DFT reference, supercell diag(1,1,1)
+v7_cotrain_regonly_mae MoS2_twist_m4_near0      relaxtightfollow
+   raw  {'gamma_low6': [-0.0, -0.0, 0.0, 0.0183, 0.0183, 0.7747], 'band_min': -0.0, 'nearG_GM_min': -0.0003, 'nearG_GK_min': -0.0005, 'mesh_min': 0.0035, 'mesh_n_neg': 0, 'GM_char_z': 0.99}
+   proj {'gamma_low6': [-0.0, -0.0, 0.0, 0.0156, 0.0157, 0.7742], 'band_min': -0.0, 'nearG_GM_min': -0.0, 'nearG_GK_min': -0.0, 'mesh_min': 0.0005, 'mesh_n_neg': 0, 'GM_char_z': 0.0}  Δbands>1THz 0.0001

@@ -1,0 +1,19 @@
+NVIDIA A100-SXM4-40GB, 40960 MiB
+D3 added to: finetuned; DFT references: ../workflow/FINAL_RESULTS_TWISTED
+
+=== MoS2_twist_m1_near0: 42 atoms, a_m=8.35 A, theta=21.78678929826181, k=2 (168 supercell atoms), relax=positions
+  relax[ft] steps=29 conv=True fmax 0.708->0.0009 eV/A  max_disp=0.165 A  layer_slide=0.000 A  gap 2.899->3.184 A  stress_inplane=+0.260 GPa  E/atom=-7.63628 eV
+  follow[ft] 2 imaginary Gamma mode(s) below -0.02 THz (softest -0.1584); displacing 0.3 A along it and re-relaxing (round 1)
+  relax[ft] steps=18 conv=True fmax 0.084->0.0002 eV/A  max_disp=0.337 A  layer_slide=0.578 A  gap 3.164->3.171 A  stress_inplane=+0.261 GPa  E/atom=-7.63632 eV
+  follow[ft] 1 imaginary Gamma mode(s) below -0.02 THz (softest -0.0605); displacing 0.3 A along it and re-relaxing (round 2)
+  relax[ft] steps=61 conv=True fmax 0.075->0.0002 eV/A  max_disp=0.261 A  layer_slide=0.396 A  gap 3.174->3.179 A  stress_inplane=+0.259 GPa  E/atom=-7.63631 eV
+  follow[ft] 1 imaginary Gamma mode(s) below -0.02 THz (softest -0.0496); displacing 0.3 A along it and re-relaxing (round 3)
+  relax[ft] steps=30 conv=True fmax 0.079->0.0001 eV/A  max_disp=0.379 A  layer_slide=0.672 A  gap 3.169->3.170 A  stress_inplane=+0.260 GPa  E/atom=-7.63632 eV
+  phonons[ft] supercell 168 atoms, Hessian+bands 17 s; Gamma acoustic before ASR [-0.0514  0.0003  0.001 ] -> after [-0. -0.  0.] THz; lowest Gamma optical [-0.051  0.047  1.136] THz; min -0.0571, max 14.039 THz
+  DOS[ft] mesh [55, 55, 1] sigma None THz: MAE vs DFT per atom 0-5 THz 0.00914, all 0.03240; RMSE 0-5 THz 0.02018, all 0.10444 -> phonon_comparisons/twisted/MoS2_twist_m1_near0/relaxfollow_v7_regsub_dz0_mae/dos/MoS2_twist_m1_near0_ft_dos.dat
+  vs DFT[ft] on the DFT [2, 2, 1] supercell (168 atoms, 16 s): RMSE 0.0237 THz (<2 THz: 0.0305), max |err| 0.1309; Gamma lowest optical DFT 0.0279;0.0279;1.1259 vs model -0.0514;0.0470;1.1358
+
+name                        theta  atoms  k steps  conv fol  slide    gap     minF    G-ASR  t_ph(s)
+MoS2_twist_m1_near0         21.79     42  2    30  True   3  0.672  3.170  -0.0571   0.0000       17
+
+Wrote phonon_comparisons/twisted/MoS2_twist_m1_near0/relaxfollow_v7_regsub_dz0_mae/results.csv

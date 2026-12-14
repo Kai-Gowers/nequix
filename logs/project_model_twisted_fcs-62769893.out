@@ -1,0 +1,11 @@
+NVIDIA A100-SXM4-40GB, 40960 MiB
+MoS2_twist_m5_near0: no DFT reference, supercell diag(1,1,1)
+v7_cotrain_regonly_mae MoS2_twist_m5_near0      fixed   
+   raw  {'gamma_low6': [-0.6779, -0.6779, -0.0, 0.0, 0.0, 0.3159], 'band_min': -0.6779, 'nearG_GM_min': -0.6779, 'nearG_GK_min': -0.6779, 'mesh_min': -0.6773, 'mesh_n_neg': 731, 'GM_char_z': 0.08}
+   proj {'gamma_low6': [-0.6762, -0.6762, -0.0, -0.0, 0.0, 0.2504], 'band_min': -0.6762, 'nearG_GM_min': -0.6762, 'nearG_GK_min': -0.6762, 'mesh_min': -0.6756, 'mesh_n_neg': 826, 'GM_char_z': 0.09}  Δbands>1THz 0.00022
+v7_cotrain_regonly_mae MoS2_twist_m5_near0      relaxfollow
+   raw  {'gamma_low6': [-0.0, 0.0, 0.0, 0.0105, 0.0105, 0.5103], 'band_min': -0.0, 'nearG_GM_min': -0.0, 'nearG_GK_min': -0.0, 'mesh_min': 0.0022, 'mesh_n_neg': 0, 'GM_char_z': 0.93}
+   proj {'gamma_low6': [-0.0, -0.0, 0.0, 0.0104, 0.0104, 0.5066], 'band_min': -0.0, 'nearG_GM_min': -0.0, 'nearG_GK_min': -0.0, 'mesh_min': 0.0003, 'mesh_n_neg': 0, 'GM_char_z': 0.0}  Δbands>1THz 3e-05
+v7_cotrain_regonly_mae MoS2_twist_m5_near0      relaxrattle01follow
+   raw  {'gamma_low6': [-0.0033, -0.0021, -0.0, 0.0, 0.0, 0.5103], 'band_min': -0.0033, 'nearG_GM_min': -0.0033, 'nearG_GK_min': -0.0033, 'mesh_min': 0.0022, 'mesh_n_neg': 0, 'GM_char_z': 0.04}
+   proj {'gamma_low6': [-0.0033, -0.0023, -0.0, -0.0, 0.0, 0.5066], 'band_min': -0.0033, 'nearG_GM_min': -0.0033, 'nearG_GK_min': -0.0033, 'mesh_min': 0.0003, 'mesh_n_neg': 0, 'GM_char_z': 0.04}  Δbands>1THz 3e-05

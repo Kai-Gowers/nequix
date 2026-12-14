@@ -1,0 +1,31 @@
+NVIDIA A100-SXM4-40GB, 40960 MiB
+v7_regsub_stride3s1_mae MoS2_twist_m1_near0      fixed   
+   raw  {'gamma_low6': [-0.1516, -0.1516, -0.0, -0.0, 0.0, 1.1044], 'band_min': -0.1516, 'nearG_GM_min': -0.1516, 'nearG_GK_min': -0.1516, 'mesh_min': -0.0902, 'mesh_n_neg': 18, 'GM_char_z': 0.0}
+   proj {'gamma_low6': [-0.152, -0.152, -0.0, 0.0, 0.0, 1.1044], 'band_min': -0.152, 'nearG_GM_min': -0.152, 'nearG_GK_min': -0.152, 'mesh_min': -0.0908, 'mesh_n_neg': 3, 'GM_char_z': 0.0}  Δbands>1THz 0.00133
+v7_regsub_stride3s1_mae MoS2_twist_m1_near0      relaxfollow
+   raw  {'gamma_low6': [-0.0494, -0.0182, -0.0, 0.0, 0.0, 1.1181], 'band_min': -0.0623, 'nearG_GM_min': -0.0625, 'nearG_GK_min': -0.0624, 'mesh_min': -0.0617, 'mesh_n_neg': 15, 'GM_char_z': 0.99}
+   proj {'gamma_low6': [-0.0483, -0.0134, -0.0, 0.0, 0.0, 1.1181], 'band_min': -0.0483, 'nearG_GM_min': -0.0483, 'nearG_GK_min': -0.0483, 'mesh_min': 0.003, 'mesh_n_neg': 0, 'GM_char_z': 0.0}  Δbands>1THz 0.0013
+v7_regsub_stride3s1_mae MoS2_WS2_twist_m1_near0  fixed   
+   raw  {'gamma_low6': [-0.1417, -0.1417, -0.0, -0.0, 0.0, 1.0068], 'band_min': -0.1417, 'nearG_GM_min': -0.1417, 'nearG_GK_min': -0.1417, 'mesh_min': -0.0841, 'mesh_n_neg': 14, 'GM_char_z': 0.0}
+   proj {'gamma_low6': [-0.142, -0.142, 0.0, 0.0, 0.0, 1.0068], 'band_min': -0.142, 'nearG_GM_min': -0.142, 'nearG_GK_min': -0.142, 'mesh_min': -0.0846, 'mesh_n_neg': 3, 'GM_char_z': 0.0}  Δbands>1THz 0.00056
+v7_regsub_stride3s1_mae MoS2_WS2_twist_m1_near0  relaxfollow
+   raw  {'gamma_low6': [-0.0, -0.0, -0.0, 0.0085, 0.042, 1.0418], 'band_min': -0.0357, 'nearG_GM_min': -0.035, 'nearG_GK_min': -0.0358, 'mesh_min': -0.0345, 'mesh_n_neg': 9, 'GM_char_z': 0.99}
+   proj {'gamma_low6': [-0.0, -0.0, -0.0, 0.0085, 0.042, 1.0418], 'band_min': -0.0, 'nearG_GM_min': -0.0, 'nearG_GK_min': -0.0, 'mesh_min': 0.004, 'mesh_n_neg': 0, 'GM_char_z': 0.02}  Δbands>1THz 0.0005
+v7_regsub_stride3s1_mae MoS2_twist_m2_near0      fixed   
+   raw  {'gamma_low6': [-0.0, 0.0, 0.0, 0.0839, 0.0839, 1.1006], 'band_min': -0.0396, 'nearG_GM_min': -0.0396, 'nearG_GK_min': -0.0396, 'mesh_min': -0.0395, 'mesh_n_neg': 26, 'GM_char_z': 0.99}
+   proj {'gamma_low6': [-0.0, 0.0, 0.0, 0.0838, 0.0838, 1.1006], 'band_min': -0.0, 'nearG_GM_min': -0.0, 'nearG_GK_min': -0.0, 'mesh_min': 0.0027, 'mesh_n_neg': 0, 'GM_char_z': 0.78}  Δbands>1THz 0.00146
+v7_regsub_stride3s1_mae MoS2_twist_m2_near0      relaxfollow
+   raw  {'gamma_low6': [0.0, 0.0, 0.0, 0.0747, 0.0747, 1.1125], 'band_min': -0.0397, 'nearG_GM_min': -0.0397, 'nearG_GK_min': -0.0397, 'mesh_min': -0.0396, 'mesh_n_neg': 26, 'GM_char_z': 0.99}
+   proj {'gamma_low6': [-0.0, 0.0, 0.0, 0.0745, 0.0746, 1.1126], 'band_min': -0.0, 'nearG_GM_min': -0.0, 'nearG_GK_min': -0.0, 'mesh_min': 0.0026, 'mesh_n_neg': 0, 'GM_char_z': 0.84}  Δbands>1THz 0.00146
+v7_regsub_stride3s1_mae MoS2_WS2_twist_m2_near0  fixed   
+   raw  {'gamma_low6': [-0.0, -0.0, -0.0, 0.0751, 0.0751, 1.0102], 'band_min': -0.0414, 'nearG_GM_min': -0.0414, 'nearG_GK_min': -0.0414, 'mesh_min': -0.0413, 'mesh_n_neg': 32, 'GM_char_z': 0.99}
+   proj {'gamma_low6': [-0.0, -0.0, 0.0, 0.0751, 0.0751, 1.0102], 'band_min': -0.0, 'nearG_GM_min': -0.0, 'nearG_GK_min': -0.0, 'mesh_min': 0.0024, 'mesh_n_neg': 0, 'GM_char_z': 0.0}  Δbands>1THz 0.00104
+v7_regsub_stride3s1_mae MoS2_WS2_twist_m2_near0  relaxfollow
+   raw  {'gamma_low6': [-0.0, 0.0, 0.0, 0.0645, 0.0645, 1.0281], 'band_min': -0.0412, 'nearG_GM_min': -0.0412, 'nearG_GK_min': -0.0412, 'mesh_min': -0.0412, 'mesh_n_neg': 30, 'GM_char_z': 0.99}
+   proj {'gamma_low6': [-0.0, -0.0, 0.0, 0.0644, 0.0644, 1.0281], 'band_min': -0.0, 'nearG_GM_min': -0.0, 'nearG_GK_min': -0.0, 'mesh_min': 0.0022, 'mesh_n_neg': 0, 'GM_char_z': 0.0}  Δbands>1THz 0.00103
+v7_regsub_stride3s1_mae MoS2_twist_m3_near0      fixed   
+   raw  {'gamma_low6': [0.0, 0.0, 0.0, 0.043, 0.043, 1.0839], 'band_min': -0.003, 'nearG_GM_min': -0.003, 'nearG_GK_min': -0.003, 'mesh_min': 0.0062, 'mesh_n_neg': 0, 'GM_char_z': 0.99}
+   proj {'gamma_low6': [-0.0, 0.0, 0.0, 0.0425, 0.0428, 1.084], 'band_min': -0.0, 'nearG_GM_min': -0.0, 'nearG_GK_min': -0.0, 'mesh_min': 0.0012, 'mesh_n_neg': 0, 'GM_char_z': 1.0}  Δbands>1THz 0.00085
+v7_regsub_stride3s1_mae MoS2_twist_m3_near0      relaxfollow
+   raw  {'gamma_low6': [-0.0, -0.0, 0.0, 0.0213, 0.0213, 1.1012], 'band_min': -0.005, 'nearG_GM_min': -0.0052, 'nearG_GK_min': -0.0052, 'mesh_min': 0.0058, 'mesh_n_neg': 0, 'GM_char_z': 0.97}
+   proj {'gamma_low6': [-0.0, 0.0, 0.0, 0.0205, 0.021, 1.1012], 'band_min': -0.0, 'nearG_GM_min': -0.0, 'nearG_GK_min': -0.0, 'mesh_min': 0.0008, 'mesh_n_neg': 0, 'GM_char_z': 1.0}  Δbands>1THz 0.00087

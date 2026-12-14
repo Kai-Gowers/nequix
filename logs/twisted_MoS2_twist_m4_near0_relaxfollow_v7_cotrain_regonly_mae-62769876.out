@@ -1,0 +1,13 @@
+NVIDIA A100-SXM4-80GB, 81920 MiB
+D3 added to: finetuned; DFT references: None
+
+=== MoS2_twist_m4_near0: 366 atoms, a_m=24.64 A, theta=7.340993016630217, k=1 (366 supercell atoms), relax=positions
+  relax[ft] steps=54 conv=True fmax 0.716->0.0007 eV/A  max_disp=0.254 A  layer_slide=0.000 A  gap 2.899->2.999 A  stress_inplane=+0.315 GPa  E/atom=-7.63649 eV
+  follow[ft] 2 imaginary Gamma mode(s) below -0.02 THz (softest -0.0245); displacing 0.3 A along it and re-relaxing (round 1)
+  relax[ft] steps=91 conv=True fmax 0.085->0.0002 eV/A  max_disp=0.371 A  layer_slide=0.519 A  gap 2.940->2.988 A  stress_inplane=+0.315 GPa  E/atom=-7.63649 eV
+  phonons[ft] supercell 366 atoms, Hessian+bands 133 s; Gamma acoustic before ASR [-0.0125 -0.0007 -0.0004] -> after [-0.  0.  0.] THz; lowest Gamma optical [-0.013  0.022  0.775] THz; min -0.0125, max 14.019 THz
+
+name                        theta  atoms  k steps  conv fol  slide    gap     minF    G-ASR  t_ph(s)
+MoS2_twist_m4_near0          7.34    366  1    91  True   1  0.519  2.988  -0.0125   0.0000      133
+
+Wrote phonon_comparisons/twisted/MoS2_twist_m4_near0/relaxfollow_v7_cotrain_regonly_mae/results.csv
